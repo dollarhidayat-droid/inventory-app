@@ -145,6 +145,35 @@ tr:nth-child(even) { background-color: #fcfdfe; }
   th,td{padding:8px 10px}
   .sidebar-brand h1{font-size:16px}
 }
+
+/* ===== DASHBOARD BARU ===== */
+.dh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:0}
+.dh .sub{font-size:12.5px;color:#64748b;margin:4px 0 0}
+.dfil{display:flex;gap:10px;align-items:flex-end}.dfil label{font-size:12px;font-weight:600}.dfil input{margin-top:4px;padding:8px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.sc{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+.sc .ic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sc small{display:block;font-weight:700;color:#334155;font-size:12.5px}.sc b{font-size:24px;color:#0f172a;margin-right:5px}.sc span{font-size:12px;color:#64748b}
+.sc em{display:block;font-style:normal;font-size:11.5px;font-weight:700}.sc em small{display:inline;font-weight:500;color:#94a3b8;font-size:10.5px}.up{color:#16a34a}.dn{color:#dc2626}
+.dg{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:14px}.dg .card{margin-top:0;padding:18px;min-width:0}.dg h3{margin:0 0 12px;font-size:15px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}
+.wh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.wh h3{margin:0}
+.rng{background:#fff;color:#475569;border:1px solid #e2e8f0;padding:5px 9px;font-size:11.5px;margin-left:3px}.rng:hover{background:#eff6ff;transform:none;box-shadow:none}.rng.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.lg{font-size:12px;color:#475569}.lg i,.hl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 10px}.lg i:first-child{margin-left:0}
+.hl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hl>div:last-child{flex:1;min-width:110px}.hl p{margin:7px 0;font-size:12.5px;display:flex;align-items:center}.hl p i{margin:0 6px 0 0}.hl p b{margin-left:auto;font-size:12px}.hl p small{margin-left:8px;color:#94a3b8;width:30px;text-align:right}
+.donut{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.donut>div{width:84px;height:84px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}.donut b{font-size:20px}.donut small{font-size:10.5px;color:#64748b}
+.alert{background:linear-gradient(180deg,#fef2f2,#fff)}.pill{background:#fee2e2;color:#b91c1c;font-weight:700;font-size:12px;padding:4px 12px;border-radius:20px}
+.ra{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px}.ra>div{flex:1;min-width:0}.ra small{display:block;color:#94a3b8;font-size:11px}.ra b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ra span b{display:inline}
+.ra em,.bd{font-style:normal;font-weight:700;font-size:11px;padding:3px 9px;border-radius:12px;color:#fff;white-space:nowrap}.cr{background:#ef4444}.wr{background:#f59e0b}
+.br{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12.5px}.bl{width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt{flex:1;background:#e2e8f0;border-radius:6px;height:9px;overflow:hidden}.bt i{display:block;height:100%;border-radius:6px}.bv{min-width:70px;text-align:right;color:#475569;font-size:12px}
+.em{color:#94a3b8;font-size:13px;text-align:center}.mini{width:100%;font-size:12.5px;border-collapse:collapse}.mini td{padding:7px 4px;border-bottom:1px solid #f1f5f9}
+.fb{display:flex;gap:8px;margin-bottom:10px}.fb div{flex:1;text-align:center;background:#f8fafc;border-radius:10px;padding:8px 2px;font-size:11.5px;color:#64748b}.fb b{display:block;font-size:20px}
+.mvcard{background:linear-gradient(180deg,#f8fbff,#fff)}.mvt{display:flex;align-items:center;gap:10px}.mvt h3{color:#0f2a5c;font-size:16px}.mvi{width:36px;height:36px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:16px}
+.seg{display:inline-flex;border:1px solid #dbe4f0;border-radius:12px;overflow:hidden;background:#fff}.seg .rng{border:0;border-radius:0;margin:0;padding:8px 14px;font-size:12.5px;font-weight:600;background:#fff;color:#0f2a5c}.seg .rng.on{background:#2563eb;color:#fff;border-radius:10px}
+.lg{font-size:13px;color:#334155}.lg i{width:11px;height:11px}
+@media(max-width:1100px){.c3,.c4,.c5{grid-column:span 6}.c6{grid-column:span 12}}
+@media(max-width:700px){.dg>.card{grid-column:span 12}}
 </style>
 </head>
 <body>
@@ -217,70 +246,26 @@ tr:nth-child(even) { background-color: #fcfdfe; }
 
       <!-- ================= DASHBOARD ================= -->
       <div id="dashboard" class="tab-content active">
-
-        <div class="card" style="margin-top:0;">
-          <h3 style="margin:0; font-size:20px;">Selamat Datang, <span id="dashGreetName">-</span></h3>
-          <p style="font-size:13px; color:#64748b; margin-top:4px; margin-bottom:0;">Berikut ringkasan aktivitas FPB & stok HR-GA bulan <span id="dashCurrentMonth">-</span>.</p>
+        <div class="card dh">
+          <div><h3 style="font-size:20px;margin:0">Selamat Datang, <span id="dashGreetName">-</span></h3><p class="sub">Ringkasan stok & FPB HR-GA — <span id="dashCurrentMonth">-</span></p></div>
+          <div class="dfil">
+            <div><label>Dari</label><input type="date" id="dashTglDari" onchange="renderDashboardAll()"></div>
+            <div><label>Sampai</label><input type="date" id="dashTglSampai" onchange="renderDashboardAll()"></div>
+            <button class="btn-small" style="height:40px" onclick="resetDashboardFilter()">Reset</button>
+          </div>
+          <p id="dashFilterNote" class="sub" style="width:100%;margin:0"></p>
         </div>
-
-        <div class="card" style="margin-top:15px;">
-          <div class="row" style="align-items:flex-start; margin-top:0;">
-            <div style="flex:1; min-width:150px;" class="input-group">
-              <label>Dari Tanggal (Input FPB)</label>
-              <input type="date" id="dashTglDari" onchange="renderDashboardAll()">
-            </div>
-            <div style="flex:1; min-width:150px;" class="input-group">
-              <label>Sampai Tanggal (Input FPB)</label>
-              <input type="date" id="dashTglSampai" onchange="renderDashboardAll()">
-            </div>
-            <div style="display:flex; flex-direction:column;">
-              <label style="font-size:13px; font-weight:600; margin-bottom:6px; visibility:hidden;">Aksi</label>
-              <button class="btn-small" onclick="resetDashboardFilter()" style="background:linear-gradient(180deg,#0b1120 0%,#1e3a8a 55%,#2563eb 100%); color:#fff; border:none; height:40px; padding:0 18px; display:flex; align-items:center; justify-content:center; white-space:nowrap;">Refresh Tanggal</button>
-            </div>
-          </div>
-          <p id="dashFilterNote" style="font-size:12px; color:#94a3b8; margin-top:8px; margin-bottom:0;"></p>
-        </div>
-
-        <div class="row" style="margin-top:15px;">
-          <div class="stat-card">
-            <div class="stat-label">Total FPB <span id="lblBulanFpb"></span></div>
-            <div class="stat-value" id="statTotalFpb">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Total Qty Diminta <span id="lblBulanQty"></span></div>
-            <div class="stat-value" id="statTotalQty">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Department Teraktif</div>
-            <div class="stat-value" id="statTopDept" style="font-size:18px;">-</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Item Perlu Reorder</div>
-            <div class="stat-value" id="statReorder" style="color:#dc2626;">0</div>
-          </div>
-        </div>
-
-        <div class="row" style="margin-top:15px; align-items:stretch;">
-          <div class="card" style="flex:2; min-width:320px; display:flex; flex-direction:column; max-height:480px;">
-            <h3 style="margin:0;">Barang Paling Banyak Diminta per Department</h3>
-            <p style="font-size:12px; color:#94a3b8; margin-top:4px;">Diurutkan dari yang paling banyak mengajukan FPB (Pareto). Arahkan kursor ke "Jumlah FPB" untuk melihat daftar nomor FPB.</p>
-            <div style="overflow-x:auto; overflow-y:auto; margin-top:15px; flex:1;">
-              <table>
-                <thead><tr style="background:#f1f5f9"><th>#</th><th>Department</th><th>Jumlah FPB</th><th>Total Qty Diminta</th><th>Kumulatif %</th></tr></thead>
-                <tbody id="dashTopSpbBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card" style="flex:1; min-width:280px; display:flex; flex-direction:column; max-height:480px;">
-            <h3 style="margin:0;">Barang Paling Banyak Keluar (Realisasi)</h3>
-            <div style="overflow-x:auto; overflow-y:auto; margin-top:15px; flex:1;">
-              <table>
-                <thead><tr style="background:#f1f5f9"><th>#</th><th>Kode</th><th>Nama Barang</th><th>Total Qty Keluar</th></tr></thead>
-                <tbody id="dashTopKeluarBody"></tbody>
-              </table>
-            </div>
-          </div>
+        <div class="stats" id="dStats"></div>
+        <div class="dg">
+          <div class="card c6 mvcard"><div class="wh"><div class="mvt"><span class="mvi">📊</span><h3>Pergerakan Stok (Masuk vs Keluar)</h3></div><div class="seg"><button class="rng on" data-n="7" onclick="setDashRange(7)">7 Hari</button><button class="rng" data-n="30" onclick="setDashRange(30)">30 Hari</button><button class="rng" data-n="90" onclick="setDashRange(90)">3 Bulan</button><button class="rng" data-n="365" onclick="setDashRange(365)">1 Tahun</button></div></div><div id="dMove"></div></div>
+          <div class="card c3"><h3>Stock Health</h3><div id="dHealth"></div></div>
+          <div class="card c3 alert"><div class="wh"><h3>Reorder Alert</h3><span id="dReorderN" class="pill">0 Item</span></div><div id="dReorder"></div></div>
+          <div class="card c5"><h3>Top 10 Item Paling Banyak Keluar</h3><div id="dTop"></div></div>
+          <div class="card c4"><h3>Konsumsi per Department</h3><div id="dDept"></div></div>
+          <div class="card c3"><h3>Stok per Kategori</h3><div id="dKat"></div></div>
+          <div class="card c4"><h3>FPB Monitoring</h3><div id="dFpb"></div></div>
+          <div class="card c4"><h3>Slow Moving / Dead Stock</h3><div id="dSlow"></div></div>
+          <div class="card c4"><h3>Transaksi Terbaru</h3><div id="dTrx"></div></div>
         </div>
       </div>
 
@@ -1163,163 +1148,150 @@ function fetchDatabaseAll() {
     .finally(() => showLoading(false));
 }
 
-// ---------- DASHBOARD ANALITIK ----------
+// ---------- DASHBOARD (tampilan baru; data & struktur MEMORY tidak berubah) ----------
+let dashRange = 7;
+const NF = n => Number(n || 0).toLocaleString('id-ID');
+const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
 function getDashboardFilterRange() {
-  const dariEl = document.getElementById("dashTglDari");
-  const sampaiEl = document.getElementById("dashTglSampai");
-  const dari = dariEl ? dariEl.value : "";
-  const sampai = sampaiEl ? sampaiEl.value : "";
+  const dari = document.getElementById("dashTglDari").value, sampai = document.getElementById("dashTglSampai").value;
   return { dari, sampai, active: !!(dari || sampai) };
 }
-
 function resetDashboardFilter() {
-  document.getElementById("dashTglDari").value = "";
-  document.getElementById("dashTglSampai").value = "";
+  document.getElementById("dashTglDari").value = ""; document.getElementById("dashTglSampai").value = "";
   renderDashboardAll();
+}
+function dashIn(tgl) {
+  const { dari, sampai, active } = getDashboardFilterRange();
+  if (!active) return true;
+  if (!tgl) return false;
+  const s = new Date(tgl).toISOString().split('T')[0];
+  return !(dari && s < dari) && !(sampai && s > sampai);
+}
+function setDashRange(n) {
+  dashRange = n;
+  document.querySelectorAll('.rng').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+  renderDashMove();
+}
+function dashStok() {
+  return (MEMORY.masterData || []).map(m => { const r = hitungSisaStok(m.barcode, m.minStock); return { m, sisa: r.sisa, min: Number(m.minStock || 0), pri: r.priority }; });
+}
+function donut(parts, total, label) {
+  let acc = 0; const t = total || 1;
+  const seg = parts.map(p => { const a = acc / t * 100; acc += p.v; return `${p.c} ${a}% ${acc / t * 100}%`; }).join(',');
+  return `<div class="donut" style="background:conic-gradient(${total ? seg : '#e2e8f0 0% 100%'})"><div><b>${NF(total)}</b><small>${label}</small></div></div>`;
+}
+function brow(l, v, max, c, r) {
+  return `<div class="br"><span class="bl" title="${esc(l)}">${esc(l)}</span><div class="bt"><i style="width:${Math.max(v / (max || 1) * 100, 3)}%;background:${c}"></i></div><span class="bv">${r}</span></div>`;
 }
 
 function renderDashboardAll() {
-  renderDashboardTopSpbDept();
-  renderDashboardTopKeluar();
-  renderDashboardStats();
+  const { dari, sampai, active } = getDashboardFilterRange();
+  const now = new Date(), bln = now.getMonth(), thn = now.getFullYear();
+  const label = active ? "Periode Dipilih" : `${BULAN_INDO[bln]} ${thn}`;
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
+  set('dashGreetName', esc(currentActiveName || '-'));
+  set('dashCurrentMonth', label);
+  set('dashFilterNote', active ? `Filter tanggal: ${dari || 'awal data'} s/d ${sampai || 'sekarang'}.` : `Total Qty = bulan berjalan; daftar lain = seluruh data. Pilih tanggal untuk periode tertentu.`);
+
+  const stok = dashStok(), trx = MEMORY.transaksi || [], spbs = MEMORY.spbList || [];
+  const cnt = p => stok.filter(s => s.pri === p).length;
+  const aman = cnt(2), warn = cnt(1), habis = cnt(0), tot = stok.length;
+
+  const pm = new Date(thn, bln - 1, 1);
+  const inCur = d => active ? dashIn(d) : (d.getMonth() === bln && d.getFullYear() === thn);
+  const inPrev = d => d.getMonth() === pm.getMonth() && d.getFullYear() === pm.getFullYear();
+  const sumQ = (j, fn) => trx.filter(t => t.jenis === j && t.tanggal && fn(new Date(t.tanggal))).reduce((a, t) => a + Number(t.qty || 0), 0);
+  const qOut = sumQ('Keluar', inCur), qIn = sumQ('Masuk', inCur), pOut = sumQ('Keluar', inPrev), pIn = sumQ('Masuk', inPrev);
+  const trend = (c, p) => (active || !p) ? '' : `<em class="${c >= p ? 'up' : 'dn'}">${c >= p ? '▲' : '▼'} ${Math.abs(Math.round((c - p) / p * 100))}% <small>vs bulan lalu</small></em>`;
+  const sc = (ic, col, t, v, u, x = '') => `<div class="sc"><div class="ic" style="background:${col}">${ic}</div><div><small>${t}</small><b>${v}</b><span>${u}</span>${x}</div></div>`;
+  set('dStats', sc('📦', '#dbeafe', 'Total Item', NF(tot), 'Item') + sc('🛡️', '#dcfce7', 'Stok Aman', NF(aman), 'Item') + sc('⚠️', '#fef3c7', 'Stok Warning', NF(warn), 'Item') + sc('❌', '#fee2e2', 'Stok Habis', NF(habis), 'Item') + sc('📤', '#dbeafe', 'Total Qty Keluar', NF(qOut), 'Qty', trend(qOut, pOut)) + sc('📥', '#dbeafe', 'Total Qty Masuk', NF(qIn), 'Qty', trend(qIn, pIn)));
+
+  // Stock health
+  set('dHealth', `<div class="hl">${donut([{ v: aman, c: '#22c55e' }, { v: warn, c: '#f59e0b' }, { v: habis, c: '#ef4444' }], tot, 'Total Item')}<div>` +
+    [['Aman', aman, '#22c55e'], ['Warning', warn, '#f59e0b'], ['Habis', habis, '#ef4444']].map(([n, v, c]) => `<p><i style="background:${c}"></i>${n}<b>${NF(v)}</b><small>${tot ? Math.round(v / tot * 100) : 0}%</small></p>`).join('') + `</div></div>`);
+
+  // Reorder alert
+  const re = stok.filter(s => s.pri < 2).sort((a, b) => a.pri - b.pri || a.sisa - b.sisa);
+  set('dReorderN', `${re.length} Item`);
+  set('dReorder', re.slice(0, 5).map(s => { const cr = s.sisa <= 0 || s.sisa <= s.min / 2; return `<div class="ra"><div><b>${esc(s.m.nama)}</b><small>${esc(s.m.barcode)}</small></div><span><b style="color:#dc2626">${s.sisa}</b> / ${s.min} ${esc(s.m.satuan || '')}</span><em class="${cr ? 'cr' : 'wr'}">${cr ? 'Critical' : 'Warning'}</em></div>`; }).join('') || '<p class="em">Semua stok aman.</p>');
+
+  // Top 10 keluar
+  const tk = {};
+  trx.forEach(t => { if (t.jenis !== 'Keluar' || !dashIn(t.tanggal)) return; (tk[t.kode] = tk[t.kode] || { n: t.nama, q: 0, s: t.satuan }).q += Number(t.qty || 0); });
+  const tl = Object.values(tk).sort((a, b) => b.q - a.q).slice(0, 10);
+  set('dTop', tl.map((x, i) => brow(`${i + 1}. ${x.n}`, x.q, tl[0].q, '#2563eb', `${NF(x.q)} ${esc(x.s || '')}`)).join('') || '<p class="em">Belum ada data.</p>');
+
+  // Konsumsi per department
+  const fl = spbs.filter(s => dashIn(s.tanggal || s.Tanggal));
+  const td = {};
+  fl.forEach(s => { const d = s.department || s.Department || '-'; td[d] = (td[d] || 0) + 1; });
+  const dl = Object.entries(td).sort((a, b) => b[1] - a[1]);
+  set('dDept', dl.map(([d, v]) => brow(d, v, dl[0][1], '#06b6d4', `${v} FPB · ${Math.round(v / fl.length * 100)}%`)).join('') || '<p class="em">Belum ada data.</p>');
+
+  // Stok per kategori
+  const kc = {};
+  (MEMORY.masterData || []).forEach(m => { const k = m.kategori || 'Umum'; kc[k] = (kc[k] || 0) + 1; });
+  const ks = Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 8), pal = ['#2563eb', '#22c55e', '#f59e0b', '#8b5cf6', '#eab308', '#ec4899', '#06b6d4', '#94a3b8'];
+  const ksTot = ks.reduce((a, k) => a + k[1], 0);
+  set('dKat', `<div class="hl">${donut(ks.map((k, i) => ({ v: k[1], c: pal[i] })), ksTot, 'Item')}<div>` + ks.map((k, i) => `<p><i style="background:${pal[i]}"></i>${esc(k[0])}<b>${NF(k[1])}</b></p>`).join('') + `</div></div>`);
+
+  // FPB monitoring
+  const st = k => fl.filter(s => (s.status || s.Status || 'OPEN') === k).length;
+  set('dFpb', `<div class="fb"><div><b>${fl.length}</b>Total FPB</div><div><b style="color:#16a34a">${st('DONE')}</b>Done</div><div><b style="color:#f59e0b">${st('OPEN')}</b>Open</div><div><b style="color:#dc2626">${st('CANCEL')}</b>Cancel</div></div>` +
+    dl.slice(0, 5).map(([d, v]) => brow(d, v, dl[0][1], '#2563eb', v)).join(''));
+
+  // Slow moving
+  const last = {};
+  trx.forEach(t => { if (t.jenis !== 'Keluar' || !t.tanggal) return; const d = new Date(t.tanggal).getTime(); if (!last[t.kode] || d > last[t.kode]) last[t.kode] = d; });
+  const sl = stok.filter(s => s.sisa > 0).map(s => ({ m: s.m, h: last[s.m.barcode] ? Math.floor((now - last[s.m.barcode]) / 864e5) : null }))
+    .sort((a, b) => (b.h === null ? 1e9 : b.h) - (a.h === null ? 1e9 : a.h)).slice(0, 5);
+  set('dSlow', `<table class="mini">` + (sl.map(x => { const c = x.h === null || x.h >= 90 ? '#ef4444' : x.h >= 60 ? '#f97316' : '#eab308'; return `<tr><td>${esc(x.m.barcode)}</td><td>${esc(x.m.nama)}</td><td style="text-align:right"><span class="bd" style="background:${c}">${x.h === null ? 'Belum pernah keluar' : x.h + ' hari'}</span></td></tr>`; }).join('') || '<tr><td class="em">Belum ada data.</td></tr>') + `</table>`);
+
+  // Transaksi terbaru
+  const rec = [...trx].sort((a, b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0)).slice(0, 5);
+  set('dTrx', `<table class="mini">` + (rec.map(t => { const m = t.jenis === 'Masuk'; return `<tr><td style="white-space:nowrap">${t.tanggal ? new Date(t.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) : '-'}</td><td><span class="bd" style="background:${m ? '#22c55e' : '#ef4444'}">${m ? 'IN' : 'OUT'}</span></td><td>${esc(t.nama)}</td><td style="text-align:right;font-weight:700;color:${m ? '#16a34a' : '#dc2626'}">${m ? '+' : '-'}${NF(t.qty)} ${esc(t.satuan || '')}</td></tr>`; }).join('') || '<tr><td class="em">Belum ada data.</td></tr>') + `</table>`);
+
+  renderDashMove();
 }
 
-function renderDashboardTopSpbDept() {
-  const { dari, sampai, active } = getDashboardFilterRange();
-  const tally = {};
-  (MEMORY.spbList || []).forEach(spb => {
-    if(active) {
-      const rawTgl = spb.tanggal || spb.Tanggal;
-      if(!rawTgl) return;
-      const tglStr = new Date(rawTgl).toISOString().split('T')[0];
-      if(dari && tglStr < dari) return;
-      if(sampai && tglStr > sampai) return;
-    }
-    const dept = spb.department || spb.Department || "-";
-    const nomorSpbAktif = spb.nomorSpb || spb.noSpb || spb.NoSpb || "-";
-    if(!tally[dept]) tally[dept] = { totalFpb: 0, totalQty: 0, nomorList: [] };
-    tally[dept].totalFpb += 1;
-    tally[dept].nomorList.push(nomorSpbAktif);
-    (spb.items || []).forEach(it => { tally[dept].totalQty += Number(it.qty || 0); });
-  });
-
-  const sorted = Object.entries(tally).map(([dept, v]) => ({ dept, ...v })).sort((a,b) => b.totalQty - a.totalQty);
-  const grandTotalQty = sorted.reduce((sum, r) => sum + r.totalQty, 0) || 1;
-  const maxQty = sorted.length ? sorted[0].totalQty : 1;
-
-  let running = 0;
-  const tbody = document.getElementById("dashTopSpbBody");
-  tbody.innerHTML = sorted.length ? sorted.map((item, idx) => {
-    running += item.totalQty;
-    const kumulatifPct = ((running / grandTotalQty) * 100).toFixed(0);
-    const daftarSpbHtml = item.nomorList.map(n => `• ${n}`).join("<br>");
-    return `
-    <tr>
-      <td style="width:30px;">${idx+1}</td>
-      <td><strong>${item.dept}</strong></td>
-      <td style="white-space:nowrap;">
-        <span class="pareto-tip">${item.totalFpb}x FPB
-          <div class="tip-box"><b>Nomor FPB — ${item.dept}</b><br>${daftarSpbHtml}</div>
-        </span>
-      </td>
-      <td style="min-width:160px;">
-        <div style="background:#e2e8f0; border-radius:6px; overflow:hidden; height:22px;">
-          <div style="background:#10b981; height:100%; width:${Math.max((item.totalQty/maxQty*100),8)}%; display:flex; align-items:center; padding-left:8px; color:#fff; font-size:11px; font-weight:bold; white-space:nowrap;">${item.totalQty}</div>
-        </div>
-      </td>
-      <td style="white-space:nowrap; color:#64748b; font-size:12.5px;">${kumulatifPct}%</td>
-    </tr>`;
-  }).join("") : `<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Belum ada data FPB.</td></tr>`;
-}
-
-function renderDashboardStats() {
-  const { dari, sampai, active } = getDashboardFilterRange();
-  const now = new Date();
-  const bln = now.getMonth(); const thn = now.getFullYear();
-  const labelBulan = active ? "Periode Dipilih" : `${BULAN_INDO[bln]} ${thn}`;
-
-  let totalFpbBulanIni = 0, totalQtyBulanIni = 0;
-  const tallyDept = {};
-  (MEMORY.spbList || []).forEach(spb => {
-    const rawTgl = spb.tanggal || spb.Tanggal;
-    if(!rawTgl) return;
-    const d = new Date(rawTgl);
-    if(active) {
-      const tglStr = d.toISOString().split('T')[0];
-      if(dari && tglStr < dari) return;
-      if(sampai && tglStr > sampai) return;
-    } else {
-      if(d.getMonth() !== bln || d.getFullYear() !== thn) return;
-    }
-    totalFpbBulanIni += 1;
-    const dept = spb.department || spb.Department || "-";
-    let qtySpb = 0;
-    (spb.items || []).forEach(it => { qtySpb += Number(it.qty || 0); });
-    totalQtyBulanIni += qtySpb;
-    tallyDept[dept] = (tallyDept[dept] || 0) + qtySpb;
-  });
-
-  const topDeptEntry = Object.entries(tallyDept).sort((a,b) => b[1]-a[1])[0];
-
-  let reorderCount = 0;
-  (MEMORY.masterData || []).forEach(m => {
-    let sisa = Number(MEMORY.stockAwal[m.barcode] || 0);
-    MEMORY.transaksi.forEach(t => {
-      if(t.kode === m.barcode) {
-        if(t.jenis === "Masuk") sisa += Number(t.qty);
-        if(t.jenis === "Keluar" && t.statusSpb === "DONE") sisa -= Number(t.qty);
-      }
-    });
-    if(sisa <= Number(m.minStock || 0)) reorderCount++;
-  });
-
-  const setText = (id, val) => { const el = document.getElementById(id); if(el) el.innerText = val; };
-  setText("dashGreetName", currentActiveName || "-");
-  setText("dashCurrentMonth", labelBulan);
-  setText("lblBulanFpb", `- ${labelBulan}`);
-  setText("lblBulanQty", `- ${labelBulan}`);
-  setText("statTotalFpb", totalFpbBulanIni);
-  setText("statTotalQty", totalQtyBulanIni);
-  setText("statTopDept", topDeptEntry ? topDeptEntry[0] : "-");
-  setText("statReorder", reorderCount);
-
-  const note = document.getElementById("dashFilterNote");
-  if(note) {
-    note.innerText = active
-      ? `Menampilkan data FPB dari ${dari || "awal data"} sampai ${sampai || "sekarang"}.`
-      : `Menampilkan data bulan berjalan (${labelBulan}). Pilih tanggal di atas untuk melihat periode lain.`;
-  }
-}
-
-function renderDashboardTopKeluar() {
-  const { dari, sampai, active } = getDashboardFilterRange();
-  const tally = {};
+function renderDashMove() {
+  const n = dashRange, size = n <= 30 ? 1 : (n === 90 ? 7 : 30), cnt = Math.ceil(n / size);
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const mi = Array(cnt).fill(0), ke = Array(cnt).fill(0);
   (MEMORY.transaksi || []).forEach(t => {
-    if(t.jenis !== "Keluar") return;
-    if(active) {
-      if(!t.tanggal) return;
-      const tglStr = new Date(t.tanggal).toISOString().split('T')[0];
-      if(dari && tglStr < dari) return;
-      if(sampai && tglStr > sampai) return;
-    }
-    if(!tally[t.kode]) tally[t.kode] = { nama: t.nama, totalQty: 0, satuan: t.satuan };
-    tally[t.kode].totalQty += Number(t.qty || 0);
+    if (!t.tanggal) return;
+    const d = new Date(t.tanggal); d.setHours(0, 0, 0, 0);
+    const ago = Math.round((t0 - d) / 864e5);
+    if (ago < 0 || ago >= n) return;
+    const i = cnt - 1 - Math.floor(ago / size);
+    if (t.jenis === 'Masuk') mi[i] += Number(t.qty || 0); else if (t.jenis === 'Keluar') ke[i] += Number(t.qty || 0);
   });
-
-  const sorted = Object.entries(tally).map(([kode, v]) => ({ kode, ...v })).sort((a,b) => b.totalQty - a.totalQty).slice(0, 10);
-  const maxQty = sorted.length ? sorted[0].totalQty : 1;
-  const tbody = document.getElementById("dashTopKeluarBody");
-  tbody.innerHTML = sorted.length ? sorted.map((item, idx) => `
-    <tr>
-      <td style="width:30px;">${idx+1}</td>
-      <td><strong>${item.kode}</strong></td>
-      <td>${item.nama}</td>
-      <td style="min-width:160px;">
-        <div style="background:#e2e8f0; border-radius:6px; overflow:hidden; height:22px;">
-          <div style="background:#f97316; height:100%; width:${Math.max((item.totalQty/maxQty*100),8)}%; display:flex; align-items:center; padding-left:8px; color:#fff; font-size:11px; font-weight:bold; white-space:nowrap;">${item.totalQty} ${item.satuan||""}</div>
-        </div>
-      </td>
-    </tr>`).join("") : `<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Belum ada data transaksi keluar.</td></tr>`;
+  const W = 600, H = 240, L = 46, R = 16, B = 30, T = 12, max = Math.max(1, ...mi, ...ke);
+  const stepY = Math.pow(10, Math.floor(Math.log10(max / 4 || 1))) * ([1, 2, 2.5, 5, 10].find(f => f * Math.pow(10, Math.floor(Math.log10(max / 4 || 1))) >= max / 4) || 10);
+  const nice = stepY * 4;
+  const X = i => L + (cnt > 1 ? i * (W - L - R) / (cnt - 1) : 0), Y = v => T + (H - T - B) * (1 - v / nice);
+  const smooth = a => {
+    const p = a.map((v, i) => [X(i), Y(v)]), base = Y(0);
+    let d = `M${p[0][0]},${p[0][1]}`;
+    for (let i = 0; i < p.length - 1; i++) {
+      const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      const c1y = Math.min(p1[1] + (p2[1] - p0[1]) / 6, base), c2y = Math.min(p2[1] - (p3[1] - p1[1]) / 6, base);
+      d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${c1y} ${p2[0] - (p3[0] - p1[0]) / 6},${c2y} ${p2[0]},${p2[1]}`;
+    }
+    return d;
+  };
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = stepY * k; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8eef7"/><text x="${L - 10}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#64748b">${NF(Math.round(v))}</text>`; }
+  const skip = Math.ceil(cnt / 8); let lb = '';
+  for (let i = 0; i < cnt; i++) {
+    if (cnt <= 14) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${Y(0)}" stroke="#eef2f8"/>`;
+    if (i % skip === 0) { const d = new Date(t0); d.setDate(d.getDate() - (cnt - 1 - i) * size); lb += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#475569">${d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</text>`; }
+  }
+  const defs = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}" stop-opacity=".30"/><stop offset="100%" stop-color="${c}" stop-opacity=".02"/></linearGradient>`;
+  const area = (a, id) => `<path d="${smooth(a)} L${X(cnt - 1)},${Y(0)} L${X(0)},${Y(0)} Z" fill="url(#${id})"/>`;
+  const line = (a, c) => `<path d="${smooth(a)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>` + a.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="#fff" stroke="${c}" stroke-width="2.5"><title>${NF(v)}</title></circle>`).join('');
+  document.getElementById('dMove').innerHTML = `<div class="lg"><i style="background:#3b82f6"></i>Stok Masuk<i style="background:#f59e0b"></i>Stok Keluar</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px"><defs>${defs('gmi', '#3b82f6')}${defs('gke', '#f97316')}</defs>${g}${lb}${area(ke, 'gke')}${area(mi, 'gmi')}${line(mi, '#3b82f6')}${line(ke, '#f59e0b')}</svg>`;
 }
 
 function doLogin(){
