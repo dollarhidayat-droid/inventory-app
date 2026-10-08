@@ -172,6 +172,8 @@ tr:nth-child(even) { background-color: #fcfdfe; }
 .mvcard{background:linear-gradient(180deg,#f8fbff,#fff)}.mvt{display:flex;align-items:center;gap:10px}.mvt h3{color:#0f2a5c;font-size:16px}.mvi{width:36px;height:36px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:16px}
 .seg{display:inline-flex;border:1px solid #dbe4f0;border-radius:12px;overflow:hidden;background:#fff}.seg .rng{border:0;border-radius:0;margin:0;padding:8px 14px;font-size:12.5px;font-weight:600;background:#fff;color:#0f2a5c}.seg .rng.on{background:#2563eb;color:#fff;border-radius:10px}
 .lg{font-size:13px;color:#334155}.lg i{width:11px;height:11px}
+.hv{flex-direction:column;justify-content:center;gap:16px}.hv>div:last-child{flex:none;width:100%}.hv .donut{margin:0 auto}
+.pg{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:#64748b}.pg button{background:#fff;color:#2563eb;border:1px solid #dbe4f0;padding:5px 10px;font-size:12px}.pg button:hover{background:#eff6ff;transform:none;box-shadow:none}
 @media(max-width:1100px){.c3,.c4,.c5{grid-column:span 6}.c6{grid-column:span 12}}
 @media(max-width:700px){.dg>.card{grid-column:span 12}}
 </style>
@@ -1208,13 +1210,13 @@ function renderDashboardAll() {
   set('dStats', sc('📦', '#dbeafe', 'Total Item', NF(tot), 'Item') + sc('🛡️', '#dcfce7', 'Stok Aman', NF(aman), 'Item') + sc('⚠️', '#fef3c7', 'Stok Warning', NF(warn), 'Item') + sc('❌', '#fee2e2', 'Stok Habis', NF(habis), 'Item') + sc('📤', '#dbeafe', 'Total Qty Keluar', NF(qOut), 'Qty', trend(qOut, pOut)) + sc('📥', '#dbeafe', 'Total Qty Masuk', NF(qIn), 'Qty', trend(qIn, pIn)));
 
   // Stock health
-  set('dHealth', `<div class="hl">${donut([{ v: aman, c: '#22c55e' }, { v: warn, c: '#f59e0b' }, { v: habis, c: '#ef4444' }], tot, 'Total Item')}<div>` +
+  set('dHealth', `<div class="hl hv">${donut([{ v: aman, c: '#22c55e' }, { v: warn, c: '#f59e0b' }, { v: habis, c: '#ef4444' }], tot, 'Total Item')}<div>` +
     [['Aman', aman, '#22c55e'], ['Warning', warn, '#f59e0b'], ['Habis', habis, '#ef4444']].map(([n, v, c]) => `<p><i style="background:${c}"></i>${n}<b>${NF(v)}</b><small>${tot ? Math.round(v / tot * 100) : 0}%</small></p>`).join('') + `</div></div>`);
 
   // Reorder alert
   const re = stok.filter(s => s.pri < 2).sort((a, b) => a.pri - b.pri || a.sisa - b.sisa);
-  set('dReorderN', `${re.length} Item`);
-  set('dReorder', re.slice(0, 5).map(s => { const cr = s.sisa <= 0 || s.sisa <= s.min / 2; return `<div class="ra"><div><b>${esc(s.m.nama)}</b><small>${esc(s.m.barcode)}</small></div><span><b style="color:#dc2626">${s.sisa}</b> / ${s.min} ${esc(s.m.satuan || '')}</span><em class="${cr ? 'cr' : 'wr'}">${cr ? 'Critical' : 'Warning'}</em></div>`; }).join('') || '<p class="em">Semua stok aman.</p>');
+  window.__dRe = re; set('dReorderN', `${re.length} Item`);
+  renderDashList('re');
 
   // Top 10 keluar
   const tk = {};
@@ -1234,25 +1236,50 @@ function renderDashboardAll() {
   (MEMORY.masterData || []).forEach(m => { const k = m.kategori || 'Umum'; kc[k] = (kc[k] || 0) + 1; });
   const ks = Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 8), pal = ['#2563eb', '#22c55e', '#f59e0b', '#8b5cf6', '#eab308', '#ec4899', '#06b6d4', '#94a3b8'];
   const ksTot = ks.reduce((a, k) => a + k[1], 0);
-  set('dKat', `<div class="hl">${donut(ks.map((k, i) => ({ v: k[1], c: pal[i] })), ksTot, 'Item')}<div>` + ks.map((k, i) => `<p><i style="background:${pal[i]}"></i>${esc(k[0])}<b>${NF(k[1])}</b></p>`).join('') + `</div></div>`);
+  set('dKat', `<div class="hl hv">${donut(ks.map((k, i) => ({ v: k[1], c: pal[i] })), ksTot, 'Item')}<div>` + ks.map((k, i) => `<p><i style="background:${pal[i]}"></i>${esc(k[0])}<b>${NF(k[1])}</b><small>${ksTot ? Math.round(k[1] / ksTot * 100) : 0}%</small></p>`).join('') + `</div></div>`);
 
   // FPB monitoring
   const st = k => fl.filter(s => (s.status || s.Status || 'OPEN') === k).length;
   set('dFpb', `<div class="fb"><div><b>${fl.length}</b>Total FPB</div><div><b style="color:#16a34a">${st('DONE')}</b>Done</div><div><b style="color:#f59e0b">${st('OPEN')}</b>Open</div><div><b style="color:#dc2626">${st('CANCEL')}</b>Cancel</div></div>` +
     dl.slice(0, 5).map(([d, v]) => brow(d, v, dl[0][1], '#2563eb', v)).join(''));
 
-  // Slow moving
-  const last = {};
-  trx.forEach(t => { if (t.jenis !== 'Keluar' || !t.tanggal) return; const d = new Date(t.tanggal).getTime(); if (!last[t.kode] || d > last[t.kode]) last[t.kode] = d; });
-  const sl = stok.filter(s => s.sisa > 0).map(s => ({ m: s.m, h: last[s.m.barcode] ? Math.floor((now - last[s.m.barcode]) / 864e5) : null }))
-    .sort((a, b) => (b.h === null ? 1e9 : b.h) - (a.h === null ? 1e9 : a.h)).slice(0, 5);
-  set('dSlow', `<table class="mini">` + (sl.map(x => { const c = x.h === null || x.h >= 90 ? '#ef4444' : x.h >= 60 ? '#f97316' : '#eab308'; return `<tr><td>${esc(x.m.barcode)}</td><td>${esc(x.m.nama)}</td><td style="text-align:right"><span class="bd" style="background:${c}">${x.h === null ? 'Belum pernah keluar' : x.h + ' hari'}</span></td></tr>`; }).join('') || '<tr><td class="em">Belum ada data.</td></tr>') + `</table>`);
+  // Slow moving: hitung hari sejak terakhir keluar (atau sejak pertama tercatat jika belum pernah keluar)
+  const last = {}, first = {}; let gMin = Infinity;
+  trx.forEach(t => {
+    if (!t.tanggal) return; const d = new Date(t.tanggal).getTime(); if (isNaN(d)) return;
+    if (d < gMin) gMin = d;
+    if (!first[t.kode] || d < first[t.kode]) first[t.kode] = d;
+    if (t.jenis === 'Keluar' && (!last[t.kode] || d > last[t.kode])) last[t.kode] = d;
+  });
+  window.__dSl = stok.filter(s => s.sisa > 0).map(s => {
+    const ref = last[s.m.barcode] || first[s.m.barcode] || (gMin === Infinity ? now.getTime() : gMin);
+    return { m: s.m, h: Math.max(0, Math.floor((now - ref) / 864e5)), pernah: !!last[s.m.barcode] };
+  }).sort((a, b) => b.h - a.h);
+  renderDashList('sl');
 
   // Transaksi terbaru
   const rec = [...trx].sort((a, b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0)).slice(0, 5);
   set('dTrx', `<table class="mini">` + (rec.map(t => { const m = t.jenis === 'Masuk'; return `<tr><td style="white-space:nowrap">${t.tanggal ? new Date(t.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) : '-'}</td><td><span class="bd" style="background:${m ? '#22c55e' : '#ef4444'}">${m ? 'IN' : 'OUT'}</span></td><td>${esc(t.nama)}</td><td style="text-align:right;font-weight:700;color:${m ? '#16a34a' : '#dc2626'}">${m ? '+' : '-'}${NF(t.qty)} ${esc(t.satuan || '')}</td></tr>`; }).join('') || '<tr><td class="em">Belum ada data.</td></tr>') + `</table>`);
 
   renderDashMove();
+}
+
+const dashPg = { re: 0, sl: 0 }, DASH_PER = 5;
+function dashPage(k, dir) { dashPg[k] += dir; renderDashList(k); }
+function dashPager(k, total) {
+  const pages = Math.max(1, Math.ceil(total / DASH_PER));
+  dashPg[k] = Math.min(Math.max(dashPg[k], 0), pages - 1);
+  const p = dashPg[k];
+  return total > DASH_PER ? `<div class="pg"><button onclick="dashPage('${k}',-1)" ${p === 0 ? 'disabled' : ''}>‹ Sebelumnya</button><span>Hal ${p + 1} / ${pages}</span><button onclick="dashPage('${k}',1)" ${p >= pages - 1 ? 'disabled' : ''}>Berikutnya ›</button></div>` : '';
+}
+function renderDashList(k) {
+  if (k === 're') {
+    const list = window.__dRe || [], pager = dashPager('re', list.length), p = dashPg.re;
+    document.getElementById('dReorder').innerHTML = (list.slice(p * DASH_PER, (p + 1) * DASH_PER).map(s => { const cr = s.sisa <= 0 || s.sisa <= s.min / 2; return `<div class="ra"><div><b>${esc(s.m.nama)}</b><small>${esc(s.m.barcode)}</small></div><span><b style="color:#dc2626">${s.sisa}</b> / ${s.min} ${esc(s.m.satuan || '')}</span><em class="${cr ? 'cr' : 'wr'}">${cr ? 'Critical' : 'Warning'}</em></div>`; }).join('') || '<p class="em">Semua stok aman.</p>') + pager;
+  } else {
+    const list = window.__dSl || [], pager = dashPager('sl', list.length), p = dashPg.sl;
+    document.getElementById('dSlow').innerHTML = `<table class="mini">` + (list.slice(p * DASH_PER, (p + 1) * DASH_PER).map(x => { const c = x.h >= 90 ? '#ef4444' : x.h >= 60 ? '#f97316' : '#eab308'; return `<tr><td style="white-space:nowrap">${esc(x.m.barcode)}</td><td>${esc(x.m.nama)}</td><td style="text-align:right"><span class="bd" style="background:${c}" title="${x.pernah ? 'Sejak terakhir keluar' : 'Belum pernah keluar sejak data tercatat'}">Belum keluar ${x.h} hari</span></td></tr>`; }).join('') || '<tr><td class="em">Belum ada data.</td></tr>') + `</table>` + pager;
+  }
 }
 
 function renderDashMove() {
