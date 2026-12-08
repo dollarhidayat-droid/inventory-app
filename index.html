@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inventory Stok HR-GA PT Argapura</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;margin:0;background:#f1f5f9;color:#334155;line-height:1.5;overflow-x:hidden}
@@ -187,40 +188,121 @@ tr:nth-child(even) { background-color: #fcfdfe; }
 @media(max-width:1100px){.c3,.c4,.c5{grid-column:span 6}.c6{grid-column:span 12}}
 @media(max-width:700px){.dg>.card{grid-column:span 12}}
 
-/* ===== SIDEBAR HIJAU (rel ikon gelap + tab aktif menyatu ke konten) ===== */
-.sidebar{width:262px; padding:0 0 16px; color:#fff;
-  background:linear-gradient(90deg, rgba(0,0,0,.20) 0 58px, transparent 58px), linear-gradient(180deg,#22c55e 0%,#16a34a 55%,#15803d 100%);
-  box-shadow:4px 0 18px rgba(20,83,45,.25);}
-.main-content{margin-left:262px; max-width:calc(100% - 262px);}
-.sidebar-brand{padding:20px 16px 18px; margin:0 0 14px; background:rgba(255,255,255,.18); border-radius:0 0 36px 0;}
-.sidebar-brand h1{color:#fff;}
-.sidebar-brand p{color:#dcfce7;}
-.sidebar-userbox{margin:0 14px 12px; background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.22); color:#dcfce7;}
-.sidebar-userbox .role-pill{background:#fff; color:#15803d;}
-.sidebar-userbox .change-pass-link,.sidebar-userbox .change-pass-link:hover{color:#fff;}
-.sidebar-nav{position:relative; padding-left:58px; gap:2px; overflow-x:hidden;}
-.nav-pill{position:absolute; left:58px; right:0; top:0; height:0; background:#f1f5f9; border-radius:26px 0 0 26px; z-index:0; pointer-events:none; will-change:transform; transition:transform .05s linear, height .05s linear;}
+/* ===== SIDEBAR BIRU (logo di tengah, tab aktif menyatu ke konten) ===== */
+:root{--bg:#eceafb; --sbw:292px;}
+body{background:var(--bg);}
+.sidebar,.topbar,#dashboard{font-family:'Poppins','Segoe UI',sans-serif;}
+.sidebar{width:276px; top:8px; left:10px; bottom:8px; padding:0 0 12px; overflow:hidden; border:0; border-radius:30px; color:#fff;
+  background:linear-gradient(180deg,#5593f6 0%,#4a7fec 50%,#3b64da 100%); box-shadow:0 14px 34px rgba(59,100,218,.35);}
+.main-content{margin-left:var(--sbw); max-width:calc(100% - var(--sbw)); background:transparent;}
+.sb-toggle{position:absolute; top:14px; right:14px; width:36px; height:36px; padding:0; border-radius:50%; background:rgba(255,255,255,.22); font-size:20px; line-height:1; box-shadow:0 4px 10px rgba(20,45,130,.25); z-index:2;}
+.sb-toggle:hover{background:rgba(255,255,255,.35);}
+.sidebar-brand{flex-direction:column; text-align:center; gap:0; margin:0; padding:30px 16px 4px;}
+.sb-logo{width:92px; height:92px; border-radius:50%; background:#fff; border:5px solid rgba(255,255,255,.55); background-clip:padding-box; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 8px 20px rgba(20,45,130,.28); flex-shrink:0;}
+.sidebar-brand .sb-logo img{width:70px; height:70px; object-fit:contain; border-radius:0; box-shadow:none;}
+.sb-logo span{color:#3b64da; font-size:34px; font-weight:800;}
+.sb-logo img[style*="block"] + span{display:none;}
+.sidebar-brand h1{color:#fff; font-size:21px; margin-top:10px; letter-spacing:2px; text-transform:uppercase;}
+.sidebar-brand p{color:#e3ecff; font-weight:400; font-size:12.5px;}
+.sidebar-nav{position:relative; flex:1; min-height:0; padding:24px 0 24px 20px; gap:4px; overflow-x:hidden; overflow-y:auto; flex-wrap:nowrap; scrollbar-width:none;}
+.sidebar-nav>*{flex-shrink:0;}
+.nav-pill{position:absolute; left:20px; right:0; top:0; height:0; background:var(--bg); border-radius:26px 0 0 26px; z-index:0; pointer-events:none; transition:transform .05s linear, height .05s linear;}
+.nav-pill::before,.nav-pill::after{content:''; position:absolute; right:0; width:24px; height:24px;}
+.nav-pill::before{top:-24px; background:radial-gradient(circle at 0 0, transparent 23.5px, var(--bg) 24px);}
+.nav-pill::after{bottom:-24px; background:radial-gradient(circle at 0 100%, transparent 23.5px, var(--bg) 24px);}
 .nav-pill.no-anim{transition:none;}
-.nav-btn{position:relative; z-index:1; border-radius:26px 0 0 26px; color:#eafff3; padding:11px 14px 11px 12px; background:transparent;}
-.nav-btn:hover{background:rgba(255,255,255,.12); color:#fff;}
-.nav-btn.active,.nav-btn.walking,.nav-btn.active:hover,.nav-btn.walking:hover{background:transparent; color:#15803d; box-shadow:none;}
-.nav-ico{position:absolute; left:-58px; top:0; bottom:0; width:58px; display:flex; align-items:center; justify-content:center; color:#fff; opacity:.9;}
-.nav-ico svg{width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round;}
-.nav-btn.active .nav-ico,.nav-btn.walking .nav-ico{opacity:1;}
-.nav-btn.active .nav-ico svg,.nav-btn.walking .nav-ico svg{stroke-width:2.3; filter:drop-shadow(0 0 5px rgba(255,255,255,.85));}
-.nav-section-label{color:#bbf7d0; margin:14px 0 2px 14px;}
-.sidebar-logout{margin:14px 14px 0; width:auto; border-color:rgba(255,255,255,.55) !important; color:#fff !important;}
-.sidebar-logout:hover{background:rgba(255,255,255,.15) !important; color:#fff !important;}
+.nav-btn{position:relative; z-index:1; gap:14px; padding:12px 12px 12px 22px; border-radius:26px 0 0 26px; color:#fff; font-family:inherit; font-weight:500; font-size:13.5px; background:transparent; white-space:nowrap;}
+.nav-btn:hover{background:rgba(255,255,255,.13); color:#fff;}
+.nav-btn.active,.nav-btn.walking,.nav-btn.active:hover,.nav-btn.walking:hover{background:transparent; color:#2f58d6; font-weight:700; box-shadow:none;}
+.nav-ico{display:flex; flex-shrink:0;}
+.nav-ico svg{width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+.nav-section-label{color:#cfdcff; margin:10px 0 0 22px;}
+.sidebar-userbox{margin:6px 14px 8px; padding:9px 14px; background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.22); color:#e3ecff; font-size:11px;}
+.sidebar-userbox .role-pill{background:#fff; color:#2f58d6; margin:0 10px 0 0; font-size:9.5px; padding:2px 8px;}
+.sidebar-userbox .change-pass-link,.sidebar-userbox .change-pass-link:hover{display:inline; color:#fff; margin:0;}
+.sidebar-logout{margin:0 14px; width:auto; padding:8px; border-color:rgba(255,255,255,.55) !important; color:#fff !important;}
+.sidebar-logout:hover{background:rgba(255,255,255,.15) !important;}
+/* Sidebar diciutkan: tinggal ikon */
+@media (min-width:901px){
+  body.sb-mini{--sbw:100px;}
+  .sb-mini .sidebar{width:84px;}
+  .sb-mini .sb-toggle{position:static; margin:10px auto 0; flex-shrink:0; transform:rotate(180deg);}
+  .sb-mini .sidebar-brand{padding:10px 0 0;}
+  .sb-mini .sb-logo{width:56px; height:56px;}
+  .sb-mini .sidebar-brand .sb-logo img{width:42px; height:42px;}
+  .sb-mini .sidebar-brand>div:last-child,.sb-mini .sidebar-userbox,.sb-mini .nav-txt,.sb-mini .nav-section-label{display:none;}
+  .sb-mini .sidebar-nav{padding-left:12px;}
+  .sb-mini .nav-pill{left:12px;}
+  .sb-mini .sidebar-logout{font-size:0; margin:8px 14px 0;}
+  .sb-mini .sidebar-logout::after{content:'\23FB'; font-size:18px;}
+}
 @media (max-width: 900px){
-  .sidebar{width:100%; padding:0 0 14px; background:linear-gradient(180deg,#22c55e,#15803d);}
-  .sidebar-brand{border-radius:0;}
-  .sidebar-nav{padding-left:14px; padding-right:14px; gap:4px;}
+  .sidebar{width:100%; top:0; left:0; bottom:auto; border-radius:0 0 26px 26px; padding:0 0 14px;}
+  .sb-toggle{display:none;}
+  .sidebar-nav{flex-direction:row; flex-wrap:wrap; padding:12px 14px; gap:4px; flex:none;}
   .nav-pill{display:none;}
-  .nav-btn{width:auto; border-radius:10px;}
-  .nav-ico{position:static; width:auto; margin-right:2px;}
-  .nav-btn.active,.nav-btn.walking{background:#f1f5f9;}
+  .nav-btn{width:auto; padding:10px 14px; border-radius:20px;}
+  .nav-btn.active,.nav-btn.walking{background:var(--bg);}
+  .sidebar-userbox,.sidebar-logout{width:auto; flex:1 1 100%;}
   .main-content{margin-left:0; max-width:100%;}
 }
+
+/* Layar pendek (laptop): sidebar dipadatkan supaya semua menu terlihat */
+@media (min-width:901px) and (max-height:860px){
+  .sidebar-brand{padding-top:12px;} .sb-logo{width:58px; height:58px; border-width:3px;} .sidebar-brand .sb-logo img{width:44px; height:44px;}
+  .sidebar-brand h1{font-size:15px; margin-top:4px;} .sidebar-brand p{display:none;}
+  .sidebar-nav{padding-top:12px; padding-bottom:6px; gap:0;} .nav-btn{padding-top:7px; padding-bottom:7px; font-size:12.5px;} .nav-ico svg{width:17px; height:17px;}
+  .nav-section-label{margin-top:3px;}
+  .sidebar-userbox{padding:5px 12px; margin-bottom:5px;} .sidebar-logout{padding:5px;}
+  .sidebar-nav{scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.5) transparent;}
+}
+.sidebar-logout{font-family:inherit;}
+
+/* ===== TEMA UNGU-BIRU UNTUK KONTEN ===== */
+button{background:#6d5ae6;} button:hover{background:#5a47d1; box-shadow:0 4px 8px -2px rgba(109,90,230,.35);}
+.sidebar button:hover{transform:none; box-shadow:none;}
+input:focus,select:focus{border-color:#7c5cf5; box-shadow:0 0 0 3px rgba(124,92,245,.18);}
+h2::before{background:#7c5cf5;}
+.spinner{border-top-color:#7c5cf5;}
+#loginPanel button{background:#4a7fec !important;}
+.container{max-width:1500px; margin-top:12px;}
+.card{border:1px solid #fff; box-shadow:0 8px 22px rgba(104,92,190,.10);}
+.topbar{background:rgba(236,234,251,.92); border:0; padding:14px 24px;}
+.topbar h2{font-size:23px; display:flex; align-items:center; gap:10px;}
+.topbar h2::before{display:inline-block; width:8px; height:26px; border-radius:6px; background:linear-gradient(180deg,#8b6cf7,#5b4be0);}
+.printer-pill,.status-pill{border:1px solid #fff; box-shadow:0 4px 10px rgba(104,92,190,.15);}
+.filter-toggle{background:#fff; color:#5b4be0; font-size:11.5px; padding:6px 14px; border-radius:20px; font-family:inherit;}
+.filter-toggle:hover{background:#f4f2ff;}
+
+/* ===== DASHBOARD ===== */
+#dashboard .dh{display:none; margin-bottom:14px;}
+#dashboard.show-filter .dh{display:flex;}
+#dashboard .card,.sc{background:linear-gradient(160deg,#fbfaff,#f3f2ff); border:2px solid #fff; border-radius:20px; box-shadow:0 10px 24px rgba(104,92,190,.14);}
+.stats{grid-template-columns:repeat(6,minmax(0,1fr)); margin-top:0; gap:12px;}
+.sc{padding:12px; gap:10px;}
+.sc .ic,.hi{background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 5px 12px rgba(104,92,190,.20);}
+.sc .ic{width:46px; height:46px;} .sc .ic svg{width:25px; height:25px;}
+.sc small{font-size:12px; color:#1e1b4b; line-height:1.3;} .sc b{color:#14123a;}
+.dg h3{color:#14123a; font-weight:700;}
+.ht{display:flex; align-items:center; gap:10px;}
+.hi{width:38px; height:38px; color:#6d5ae6;} .hi svg{width:20px; height:20px;}
+.dg h3.ht{margin-bottom:12px;}
+.mvcard .wh{flex-wrap:wrap;}
+.mvt h3{color:#14123a; font-size:15px;}
+.seg{border:2px solid #fff; border-radius:14px; background:#fff; box-shadow:0 5px 12px rgba(104,92,190,.15);}
+.seg .rng{line-height:1.25; padding:6px 14px; color:#14123a; font-family:inherit;}
+.seg .rng:hover{background:#f4f2ff;}
+.seg .rng.on{background:linear-gradient(135deg,#8b6cf7,#5b4be0); color:#fff; border-radius:12px;}
+#dashboard .alert{background:linear-gradient(160deg,#fbfaff,#f3f2ff);}
+.pill{background:#ffe0ec; color:#d6246e;}
+.ra{border-bottom-color:#e6e3f8;}
+.ra em{border-radius:14px; padding:4px 12px;}
+.cr{background:linear-gradient(135deg,#fb5b7b,#e8264f); box-shadow:0 4px 9px rgba(232,38,79,.3);}
+.pg button{border:0; color:#5b4be0; border-radius:14px; box-shadow:0 3px 8px rgba(104,92,190,.2); font-family:inherit;}
+.bt{background:#e4e2f5;}
+.donut{width:150px; height:150px;} .donut>div{width:96px; height:96px; box-shadow:0 4px 12px rgba(104,92,190,.2);} .donut b{font-size:24px; color:#14123a;}
+@media(max-width:1350px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));} .sc .ic{display:none;}}
 
 /* ===== EFEK TRANSISI HALAMAN & ANIMASI DASHBOARD ===== */
 @keyframes riseIn{from{opacity:0; transform:translateY(26px);} to{opacity:1; transform:translateY(0);}}
@@ -230,7 +312,7 @@ tr:nth-child(even) { background-color: #fcfdfe; }
 .dash-anim .cu{animation:numRise .6s cubic-bezier(.22,.8,.3,1) both; animation-delay:var(--d,0ms);}
 @property --sw{syntax:'<percentage>'; inherits:false; initial-value:100%;}
 .donut{position:relative;}
-.donut::before{content:''; position:absolute; inset:0; border-radius:50%; background:conic-gradient(transparent var(--sw), #fff var(--sw)); pointer-events:none;}
+.donut::before{content:''; position:absolute; inset:0; border-radius:50%; background:conic-gradient(transparent var(--sw), #f6f5ff var(--sw)); pointer-events:none;}
 .donut>div{position:relative; z-index:1;}
 @keyframes donutSweep{from{--sw:0%;} to{--sw:100%;}}
 .dash-anim .donut::before{animation:donutSweep 1.2s cubic-bezier(.22,.8,.3,1) both .25s;}
@@ -276,17 +358,13 @@ tr:nth-child(even) { background-color: #fcfdfe; }
 <div id="appRoot" class="app-shell" style="display:none">
 
   <aside class="sidebar">
+    <button type="button" class="sb-toggle" onclick="toggleSidebar()" title="Ciutkan / lebarkan menu">&laquo;</button>
     <div class="sidebar-brand">
-      <img id="companyLogoSidebar" src="" alt="Logo Perusahaan">
+      <div class="sb-logo"><img id="companyLogoSidebar" src="" alt="Logo Perusahaan"><span>A</span></div>
       <div>
         <h1>PT Argapura</h1>
         <p>Inventory Stok HR-GA</p>
       </div>
-    </div>
-    <div class="sidebar-userbox">
-      Masuk sebagai:<br><strong id="lblActiveUser"></strong><br>
-      <span class="role-pill" id="lblActiveRole"></span>
-      <button type="button" class="change-pass-link" onclick="openChangePasswordModal()">Ubah Password</button>
     </div>
     <nav class="sidebar-nav">
       <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">Dashboard</button>
@@ -302,6 +380,11 @@ tr:nth-child(even) { background-color: #fcfdfe; }
       <button class="nav-btn admin-only" data-tab="master" onclick="switchTab('master', this)">Master Data</button>
       <button class="nav-btn admin-only" data-tab="akun" onclick="switchTab('akun', this)">Account Management</button>
     </nav>
+    <div class="sidebar-userbox">
+      Masuk sebagai:<br><strong id="lblActiveUser"></strong><br>
+      <span class="role-pill" id="lblActiveRole"></span>
+      <button type="button" class="change-pass-link" onclick="openChangePasswordModal()">Ubah Password</button>
+    </div>
     <button id="logoutBtn" class="btn-danger sidebar-logout" onclick="doLogout()">Secure Logout</button>
   </aside>
 
@@ -309,6 +392,7 @@ tr:nth-child(even) { background-color: #fcfdfe; }
     <div class="topbar">
       <h2 id="topbarTitle">Dashboard</h2>
       <div class="topbar-right">
+        <button type="button" id="filterToggle" class="filter-toggle" onclick="document.getElementById('dashboard').classList.toggle('show-filter')">Filter Tanggal</button>
         <span id="printerStatusPill" class="printer-pill disconnected" onclick="togglePrinterConnection()">
           <span class="dot"></span><span id="printerStatusText">Printer Belum Terhubung</span>
         </span>
@@ -332,12 +416,12 @@ tr:nth-child(even) { background-color: #fcfdfe; }
         </div>
         <div class="stats" id="dStats"></div>
         <div class="dg">
-          <div class="card c6 mvcard"><div class="wh"><div class="mvt"><span class="mvi">📊</span><h3>Pergerakan Stok (Masuk vs Keluar)</h3></div><div class="seg"><button class="rng on" data-n="7" onclick="setDashRange(7)">7 Hari</button><button class="rng" data-n="30" onclick="setDashRange(30)">30 Hari</button><button class="rng" data-n="90" onclick="setDashRange(90)">3 Bulan</button><button class="rng" data-n="365" onclick="setDashRange(365)">1 Tahun</button></div></div><div id="dMove"></div></div>
-          <div class="card c3"><h3>Stock Health</h3><div id="dHealth"></div></div>
-          <div class="card c3 alert"><div class="wh"><h3>Reorder Alert</h3><span id="dReorderN" class="pill">0 Item</span></div><div id="dReorder"></div></div>
-          <div class="card c5"><h3>Top 10 Item Paling Banyak Keluar</h3><div id="dTop"></div></div>
-          <div class="card c4"><h3>Konsumsi per Department</h3><div id="dDept"></div></div>
-          <div class="card c3"><h3>Stok per Kategori</h3><div id="dKat"></div></div>
+          <div class="card c6 mvcard"><div class="wh"><div class="mvt"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V4M19 21v-7"/></svg></span><h3>Pergerakan Stok (Masuk vs Keluar)</h3></div><div class="seg"><button class="rng on" data-n="7" onclick="setDashRange(7)">7<br>Hari</button><button class="rng" data-n="30" onclick="setDashRange(30)">30<br>Hari</button><button class="rng" data-n="90" onclick="setDashRange(90)">3<br>Bulan</button><button class="rng" data-n="365" onclick="setDashRange(365)">1<br>Tahun</button></div></div><div id="dMove"></div></div>
+          <div class="card c3"><h3 class="ht"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg></span>Stock Health</h3><div id="dHealth"></div></div>
+          <div class="card c3 alert"><div class="wh"><h3 class="ht"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="m4 7 8 6 8-6"/></svg></span>Reorder Alert</h3><span id="dReorderN" class="pill">0 Item</span></div><div id="dReorder"></div></div>
+          <div class="card c5"><h3 class="ht"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a4 4 0 0 0 4 4M16 6h4a4 4 0 0 1-4 4M12 13v5M8 20h8"/></svg></span>Top 10 Item Paling Banyak Keluar</h3><div id="dTop"></div></div>
+          <div class="card c4"><h3 class="ht"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg></span>Konsumsi per Department</h3><div id="dDept"></div></div>
+          <div class="card c3"><h3 class="ht"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11V3h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>Stok per Kategori</h3><div id="dKat"></div></div>
           <div class="card c4"><h3>FPB Monitoring</h3><div id="dFpb"></div></div>
           <div class="card c4"><h3>Slow Moving / Dead Stock</h3><div id="dSlow"></div></div>
           <div class="card c4"><h3>Transaksi Terbaru</h3><div id="dTrx"></div></div>
@@ -564,7 +648,7 @@ tr:nth-child(even) { background-color: #fcfdfe; }
           <div class="row">
             <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari</label><input type="date" id="pengDari" onchange="renderPengajuan()"></div>
             <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai</label><input type="date" id="pengSampai" onchange="renderPengajuan()"></div>
-            <div style="flex:1; min-width:180px;"><label style="font-size:12px; color:#475569;">Department (rincian per line)</label><select id="pengDept" onchange="renderPengajuan()"><option value="">-- Semua Department --</option></select></div>
+            <div style="flex:1; min-width:180px;"><label style="font-size:12px; color:#475569;">Line</label><select id="pengLine" onchange="renderPengajuan()"><option value="">-- Semua Line --</option></select></div>
             <div style="flex:0 0 150px;"><label style="font-size:12px; color:#475569;">Minimal Stok (%)</label><input type="number" id="pengPersen" value="30" min="0" max="100" onchange="renderPengajuan()"></div>
           </div>
           <div class="row" style="align-items:center;">
@@ -1191,6 +1275,8 @@ function switchTabInstant(id, btnEl) {
   const titleEl = document.getElementById("topbarTitle");
   if (titleEl) titleEl.innerText = TAB_TITLES[id] || "";
   if (id === "pengajuan" && typeof renderPengajuan === "function") renderPengajuan();
+  const ft = document.getElementById("filterToggle");
+  if (ft) ft.style.display = id === "dashboard" ? "" : "none";
   navPlacePill();
   animateTabIn(target);
   if (id === "dashboard") dashAnimateIn(false);
@@ -1221,11 +1307,18 @@ function initSidebarFx() {
   nav.querySelectorAll('.nav-btn').forEach(b => {
     const ico = document.createElement('span'); ico.className = 'nav-ico';
     ico.innerHTML = `<svg viewBox="0 0 24 24">${NAV_ICONS[b.dataset.tab] || '<circle cx="12" cy="12" r="9"/>'}</svg>`;
-    b.insertBefore(ico, b.firstChild);
+    const txt = document.createElement('span'); txt.className = 'nav-txt'; txt.textContent = b.textContent.trim();
+    b.title = txt.textContent; b.textContent = ''; b.append(ico, txt);
   });
   window.addEventListener('resize', navPlacePill);
   setTimeout(navPlacePill, 150);
 }
+function toggleSidebar() {
+  const mini = document.body.classList.toggle('sb-mini');
+  try { localStorage.setItem('sidebarMini', mini ? '1' : ''); } catch(e) {}
+  setTimeout(navPlacePill, 60);
+}
+try { if(localStorage.getItem('sidebarMini')) document.body.classList.add('sb-mini'); } catch(e) {}
 function navVisibleBtns() { return [...document.querySelectorAll('.sidebar-nav .nav-btn')].filter(b => b.offsetParent !== null); }
 function navMovePill(btn, instant) {
   const pill = document.getElementById('navPill'); if(!pill || !btn || btn.offsetParent === null) return;
@@ -1379,6 +1472,14 @@ function fetchDatabaseAll() {
 
 // ---------- DASHBOARD (tampilan baru; data & struktur MEMORY tidak berubah) ----------
 let dashRange = 7;
+const DASH_ICO = {
+  'box': '<svg viewBox="0 0 24 24"><path d="M12 2 3 7l9 5 9-5z" fill="#f2c089"/><path d="M3 7v10l9 5V12z" fill="#d99a5b"/><path d="M21 7v10l-9 5V12z" fill="#b9783f"/></svg>',
+  'shield': '<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.500-2 8-6 8-11V5z" fill="#2fcfb4"/><path d="m8 12 3 3 5-6" fill="none" stroke="#fff" stroke-width="2.4"/></svg>',
+  'warn': '<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20z" fill="#fbbf24" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5M12 17v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  'x': '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="#f0507a" stroke-width="4.5" stroke-linecap="round"/></svg>',
+  'out': '<svg viewBox="0 0 24 24"><path d="M3 14h5l1 2h6l1-2h5v7H3z" fill="#6d7cf0"/><path d="M12 2 7 8h3v5h4V8h3z" fill="#8b6cf7"/></svg>',
+  'in': '<svg viewBox="0 0 24 24"><path d="M3 14h5l1 2h6l1-2h5v7H3z" fill="#6d7cf0"/><path d="M12 13 7 7h3V2h4v5h3z" fill="#8b6cf7"/></svg>',
+};
 const NF = n => Number(n || 0).toLocaleString('id-ID');
 const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
@@ -1433,12 +1534,12 @@ function renderDashboardAll() {
   const sumQ = (j, fn) => trx.filter(t => t.jenis === j && t.tanggal && fn(new Date(t.tanggal))).reduce((a, t) => a + Number(t.qty || 0), 0);
   const qOut = sumQ('Keluar', inCur), qIn = sumQ('Masuk', inCur), pOut = sumQ('Keluar', inPrev), pIn = sumQ('Masuk', inPrev);
   const trend = (c, p) => (active || !p) ? '' : `<em class="${c >= p ? 'up' : 'dn'}">${c >= p ? '▲' : '▼'} ${Math.abs(Math.round((c - p) / p * 100))}% <small>vs bulan lalu</small></em>`;
-  const sc = (ic, col, t, v, u, x = '') => `<div class="sc"><div class="ic" style="background:${col}">${ic}</div><div><small>${t}</small><b>${v}</b><span>${u}</span>${x}</div></div>`;
-  set('dStats', sc('📦', '#dbeafe', 'Total Item', NF(tot), 'Item') + sc('🛡️', '#dcfce7', 'Stok Aman', NF(aman), 'Item') + sc('⚠️', '#fef3c7', 'Stok Warning', NF(warn), 'Item') + sc('❌', '#fee2e2', 'Stok Habis', NF(habis), 'Item') + sc('📤', '#dbeafe', 'Total Qty Keluar', NF(qOut), 'Qty', trend(qOut, pOut)) + sc('📥', '#dbeafe', 'Total Qty Masuk', NF(qIn), 'Qty', trend(qIn, pIn)));
+  const sc = (ic, t, v, u, x = '') => `<div class="sc"><div class="ic">${DASH_ICO[ic]}</div><div><small>${t}</small><b>${v}</b><span>${u}</span>${x}</div></div>`;
+  set('dStats', sc('box', 'Total Item', NF(tot), 'Item') + sc('shield', 'Stok Aman', NF(aman), 'Item') + sc('warn', 'Stok Warning', NF(warn), 'Item') + sc('x', 'Stok Habis', NF(habis), 'Item') + sc('out', 'Total Qty Keluar', NF(qOut), 'Qty', trend(qOut, pOut)) + sc('in', 'Total Qty Masuk', NF(qIn), 'Qty', trend(qIn, pIn)));
 
   // Stock health
-  set('dHealth', `<div class="hl hv">${donut([{ v: aman, c: '#22c55e' }, { v: warn, c: '#f59e0b' }, { v: habis, c: '#ef4444' }], tot, 'Total Item')}<div>` +
-    [['Aman', aman, '#22c55e'], ['Warning', warn, '#f59e0b'], ['Habis', habis, '#ef4444']].map(([n, v, c]) => `<p><i style="background:${c}"></i>${n}<b>${NF(v)}</b><small>${tot ? Math.round(v / tot * 100) : 0}%</small></p>`).join('') + `</div></div>`);
+  set('dHealth', `<div class="hl hv">${donut([{ v: aman, c: '#2fcfb4' }, { v: warn, c: '#fbbf24' }, { v: habis, c: '#f0609e' }], tot, 'Total Item')}<div>` +
+    [['Aman', aman, '#2fcfb4'], ['Warning', warn, '#fbbf24'], ['Habis', habis, '#f0609e']].map(([n, v, c]) => `<p><i style="background:${c}"></i>${n}<b>${NF(v)}</b><small>${tot ? Math.round(v / tot * 100) : 0}%</small></p>`).join('') + `</div></div>`);
 
   // Reorder alert
   const re = stok.filter(s => s.pri < 2).sort((a, b) => a.pri - b.pri || a.sisa - b.sisa);
@@ -1449,26 +1550,26 @@ function renderDashboardAll() {
   const tk = {};
   trx.forEach(t => { if (t.jenis !== 'Keluar' || !dashIn(t.tanggal)) return; (tk[t.kode] = tk[t.kode] || { n: t.nama, q: 0, s: t.satuan }).q += Number(t.qty || 0); });
   const tl = Object.values(tk).sort((a, b) => b.q - a.q).slice(0, 10);
-  set('dTop', tl.map((x, i) => brow(`${i + 1}. ${x.n}`, x.q, tl[0].q, '#2563eb', `${NF(x.q)} ${esc(x.s || '')}`)).join('') || '<p class="em">Belum ada data.</p>');
+  set('dTop', tl.map((x, i) => brow(`${i + 1}. ${x.n}`, x.q, tl[0].q, 'linear-gradient(90deg,#5b4be0,#9b7cf8)', `${NF(x.q)} ${esc(x.s || '')}`)).join('') || '<p class="em">Belum ada data.</p>');
 
   // Konsumsi per department
   const fl = spbs.filter(s => dashIn(s.tanggal || s.Tanggal));
   const td = {};
   fl.forEach(s => { const d = s.department || s.Department || '-'; td[d] = (td[d] || 0) + 1; });
   const dl = Object.entries(td).sort((a, b) => b[1] - a[1]);
-  set('dDept', dl.map(([d, v]) => brow(d, v, dl[0][1], '#06b6d4', `${v} FPB · ${Math.round(v / fl.length * 100)}%`)).join('') || '<p class="em">Belum ada data.</p>');
+  set('dDept', dl.map(([d, v]) => brow(d, v, dl[0][1], 'linear-gradient(90deg,#5b4be0,#9b7cf8)', `${v} FPB · ${Math.round(v / fl.length * 100)}%`)).join('') || '<p class="em">Belum ada data.</p>');
 
   // Stok per kategori
   const kc = {};
   (MEMORY.masterData || []).forEach(m => { const k = m.kategori || 'Umum'; kc[k] = (kc[k] || 0) + 1; });
-  const ks = Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 8), pal = ['#2563eb', '#22c55e', '#f59e0b', '#8b5cf6', '#eab308', '#ec4899', '#06b6d4', '#94a3b8'];
+  const ks = Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 8), pal = ['#7c5cf5', '#2fcfb4', '#fbbf24', '#4f6df5', '#f0609e', '#38bdf8', '#a3a0c8', '#fb923c'];
   const ksTot = ks.reduce((a, k) => a + k[1], 0);
   set('dKat', `<div class="hl hv">${donut(ks.map((k, i) => ({ v: k[1], c: pal[i] })), ksTot, 'Item')}<div>` + ks.map((k, i) => `<p><i style="background:${pal[i]}"></i>${esc(k[0])}<b>${NF(k[1])}</b><small>${ksTot ? Math.round(k[1] / ksTot * 100) : 0}%</small></p>`).join('') + `</div></div>`);
 
   // FPB monitoring
   const st = k => fl.filter(s => (s.status || s.Status || 'OPEN') === k).length;
   set('dFpb', `<div class="fb"><div><b>${fl.length}</b>Total FPB</div><div><b style="color:#16a34a">${st('DONE')}</b>Done</div><div><b style="color:#f59e0b">${st('OPEN')}</b>Open</div><div><b style="color:#dc2626">${st('CANCEL')}</b>Cancel</div></div>` +
-    dl.slice(0, 5).map(([d, v]) => brow(d, v, dl[0][1], '#2563eb', v)).join(''));
+    dl.slice(0, 5).map(([d, v]) => brow(d, v, dl[0][1], 'linear-gradient(90deg,#5b4be0,#9b7cf8)', v)).join(''));
 
   // Slow moving: hitung hari sejak terakhir keluar (atau sejak pertama tercatat jika belum pernah keluar)
   const last = {}, first = {}; let gMin = Infinity;
@@ -1543,10 +1644,10 @@ function renderDashMove() {
     if (cnt <= 14) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${Y(0)}" stroke="#eef2f8"/>`;
     if (i % skip === 0) { const d = new Date(t0); d.setDate(d.getDate() - (cnt - 1 - i) * size); lb += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#475569">${d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</text>`; }
   }
-  const defs = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}" stop-opacity=".30"/><stop offset="100%" stop-color="${c}" stop-opacity=".02"/></linearGradient>`;
+  const defs = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}" stop-opacity=".55"/><stop offset="100%" stop-color="${c}" stop-opacity=".02"/></linearGradient>`;
   const area = (a, id) => `<path d="${smooth(a)} L${X(cnt - 1)},${Y(0)} L${X(0)},${Y(0)} Z" fill="url(#${id})" class="lc-area"/>`;
   const line = (a, c) => `<path d="${smooth(a)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" class="lc-line" pathLength="1"/>` + a.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" class="lc-dot" fill="#fff" stroke="${c}" stroke-width="2.5"><title>${NF(v)}</title></circle>`).join('');
-  document.getElementById('dMove').innerHTML = `<div class="lg"><i style="background:#3b82f6"></i>Stok Masuk<i style="background:#f59e0b"></i>Stok Keluar</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px"><defs>${defs('gmi', '#3b82f6')}${defs('gke', '#f97316')}</defs>${g}${lb}${area(ke, 'gke')}${area(mi, 'gmi')}${line(mi, '#3b82f6')}${line(ke, '#f59e0b')}</svg>`;
+  document.getElementById('dMove').innerHTML = `<div class="lg"><i style="background:#7c5cf5"></i>Stok Masuk<i style="background:#fbbf24"></i>Stok Keluar</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px"><defs>${defs('gmi', '#7c5cf5')}${defs('gke', '#fbbf24')}</defs>${g}${lb}${area(ke, 'gke')}${area(mi, 'gmi')}${line(mi, '#7c5cf5')}${line(ke, '#fbbf24')}</svg>`;
 }
 
 function doLogin(){
@@ -2886,7 +2987,7 @@ function downloadStockExcel() {
 
 // ================= PENGAJUAN PERMINTAAN BARANG (PER 2 BULAN) =================
 // Rumus per barang (pemakaian actual diambil dari Log Transaksi: Keluar + DONE pada periode terpilih):
-//   Total pemakaian 2 bulan (actual) = jumlah qty keluar pada periode (dirinci per line / department)
+//   Total pemakaian 2 bulan (actual) = jumlah qty keluar pada periode (dirinci per line)
 //   Pemakaian per bulan              = total 2 bulan / 2
 //   Minimal stok                     = pembulatan ke atas (persen x pemakaian per bulan), default 30%
 //   Permintaan                       = kebutuhan 2 bulan ke depan (= total 2 bulan actual) + minimal stok - sisa stok sekarang
@@ -2898,6 +2999,13 @@ const PENG_KATEGORI = [
   { prefix: "ATK", label: "ATK" },
   { prefix: "DAPUR", label: "Dapur" }
 ];
+// Kolom line tetap per kategori (urutan kolom mengikuti urutan di sini).
+// Pemakaian dari line di luar daftar digabung ke kolom "Lainnya" supaya jumlahnya tetap sama dengan Total.
+// Kategori yang TIDAK ada di daftar ini: kolom otomatis = semua line yang mengambil barang pada periode tsb.
+// Contoh menambah: "APD": ["Stiffener", "SMS", "QC"],
+const PENG_LINE_KATEGORI = {
+  "PROD": ["Stiffener", "SMS", "PVC", "Butyl tape", "Pad Pillar", "Drum"]
+};
 let pengAktif = "PROD";
 let pengExtra = {};
 try { pengExtra = JSON.parse(localStorage.getItem('pengajuanExtraLocal') || '{}') || {}; } catch(e) { pengExtra = {}; }
@@ -2930,7 +3038,18 @@ function pengSetDefaultPeriode(force) {
   dari.value = pengLocalDate(start);
 }
 
-// Hitung data satu kategori. opt = { dari, sampai, dept, pct (0.3), tampilSemua }
+// Semua nama line resmi (tanpa duplikat), dipakai untuk urutan kolom & pilihan filter.
+function pengLineResmi() {
+  return [...new Set([].concat(...Object.values(PENG_LINE_KATEGORI), ...Object.values(SECTION_MAP)))];
+}
+// Samakan penulisan line ("sms " -> "SMS") supaya tidak terpecah jadi dua kolom.
+function pengNamaLine(line) {
+  const s = String(line || "").trim();
+  if(!s) return "Tanpa Line";
+  return pengLineResmi().find(l => l.toLowerCase() === s.toLowerCase()) || s;
+}
+
+// Hitung data satu kategori. opt = { dari, sampai, line, pct (0.3), tampilSemua }
 function pengHitung(prefix, opt) {
   const items = (MEMORY.masterData || []).filter(m => pengPrefix(m.barcode) === prefix)
     .sort((a, b) => String(a.barcode).localeCompare(String(b.barcode)));
@@ -2941,17 +3060,27 @@ function pengHitung(prefix, opt) {
     const tgl = pengLocalDate(t.tanggal); if(!tgl) return;
     if(opt.dari && tgl < opt.dari) return;
     if(opt.sampai && tgl > opt.sampai) return;
-    if(opt.dept && t.department !== opt.dept) return;
-    const key = opt.dept ? (t.line || "-") : (t.department || "Tanpa Dept");
+    const key = pengNamaLine(t.line);
+    if(opt.line && key !== opt.line) return;
     if(!usage[t.kode]) usage[t.kode] = {};
     usage[t.kode][key] = (usage[t.kode][key] || 0) + (Number(t.qty) || 0);
   });
 
+  // Hanya line dari barang yang ada di master data (yang tampil di tabel)
   const used = new Set();
-  Object.values(usage).forEach(u => Object.keys(u).forEach(k => used.add(k)));
-  const order = opt.dept ? (SECTION_MAP[opt.dept] || []) : Object.keys(SECTION_MAP);
-  const cols = order.filter(k => used.has(k));
-  used.forEach(k => { if(cols.indexOf(k) === -1) cols.push(k); });
+  items.forEach(m => Object.keys(usage[m.barcode] || {}).forEach(k => used.add(k)));
+  const tetap = PENG_LINE_KATEGORI[prefix];
+  let cols, lainnya = [];
+  if(opt.line) {
+    cols = [opt.line];
+  } else if(tetap) {
+    cols = tetap.slice();
+    lainnya = [...used].filter(k => tetap.indexOf(k) === -1).sort();
+    if(lainnya.length) cols.push("Lainnya");
+  } else {
+    cols = pengLineResmi().filter(k => used.has(k));
+    [...used].sort().forEach(k => { if(cols.indexOf(k) === -1) cols.push(k); });
+  }
 
   const rows = [];
   items.forEach(m => {
@@ -2969,14 +3098,14 @@ function pengHitung(prefix, opt) {
     const harga = Number(ex.harga) || 0;
     rows.push({
       kode: m.barcode, nama: m.nama, satuan: m.satuan || "",
-      perLine: cols.map(c => u[c] || 0), total, perBulan, sisa, minStok, permintaan,
+      perLine: cols.map(c => (c === "Lainnya" && lainnya.length) ? lainnya.reduce((a, k) => a + (u[k] || 0), 0) : (u[c] || 0)), total, perBulan, sisa, minStok, permintaan,
       harga, totalHarga: harga * permintaan, ket: ex.ket || "",
       auto: sisa < 0 ? "Stok minus (memakai jatah min stok)" : ""
     });
   });
   const kat = pengKategoriList().find(k => k.prefix === prefix) || { label: prefix };
   return {
-    prefix, label: kat.label, cols, rows, opt,
+    prefix, label: kat.label, cols, lainnya, rows, opt,
     itemDiajukan: rows.filter(r => r.permintaan > 0).length,
     grandTotal: rows.reduce((a, r) => a + r.totalHarga, 0)
   };
@@ -2986,7 +3115,7 @@ function pengOpsiDariForm() {
   return {
     dari: document.getElementById('pengDari').value,
     sampai: document.getElementById('pengSampai').value,
-    dept: document.getElementById('pengDept').value,
+    line: document.getElementById('pengLine').value,
     pct: Math.max(0, Number(document.getElementById('pengPersen').value) || 0) / 100,
     tampilSemua: document.getElementById('pengSemua').checked
   };
@@ -3036,10 +3165,15 @@ function pengTableHtml(d, mode) {
 
 function renderPengajuan() {
   const wrap = document.getElementById('pengTableWrap'); if(!wrap) return;
-  const deptSel = document.getElementById('pengDept');
-  if(deptSel.options.length <= 1) {
-    Object.keys(SECTION_MAP).forEach(dp => { const o = document.createElement('option'); o.value = dp; o.textContent = dp; deptSel.appendChild(o); });
-  }
+  const lineSel = document.getElementById('pengLine');
+  const pilihan = pengLineResmi();
+  (MEMORY.transaksi || []).forEach(t => {
+    if(t.jenis !== "Keluar") return;
+    const l = pengNamaLine(t.line);
+    if(pilihan.indexOf(l) === -1) pilihan.push(l);
+  });
+  const adaOpsi = new Set([...lineSel.options].map(o => o.value));
+  pilihan.forEach(l => { if(!adaOpsi.has(l)) { const o = document.createElement('option'); o.value = l; o.textContent = l; lineSel.appendChild(o); } });
   pengSetDefaultPeriode(false);
   const opt = pengOpsiDariForm();
   const list = pengKategoriList();
@@ -3053,7 +3187,8 @@ function renderPengajuan() {
   const d = pengHitung(pengAktif, opt);
   document.getElementById('pengInfo').innerHTML =
     `Periode pemakaian: <strong>${pengIdDate(opt.dari)}</strong> s/d <strong>${pengIdDate(opt.sampai)}</strong> &middot; ` +
-    `Rincian per: <strong>${opt.dept ? 'Line (' + esc(opt.dept) + ')' : 'Department'}</strong> &middot; ` +
+    `Line: <strong>${opt.line ? esc(opt.line) : 'Semua Line'}</strong> &middot; ` +
+    (d.lainnya.length ? `Lainnya = <strong>${esc(d.lainnya.join(', '))}</strong> &middot; ` : '') +
     `${d.rows.length} barang ditampilkan, ${d.itemDiajukan} perlu diajukan.`;
   wrap.innerHTML = pengTableHtml(d, 'screen');
 }
@@ -3090,11 +3225,12 @@ function pengCetak(semua) {
         </div>
         <div class="meta">
           <div>Tanggal Cetak: <b>${tglCetak}</b></div>
-          <div>Department: <b>${opt.dept ? esc(opt.dept) : 'Semua Department'}</b></div>
+          <div>Line: <b>${opt.line ? esc(opt.line) : 'Semua Line'}</b></div>
         </div>
       </div>
       <div class="per">Periode pemakaian actual: <b>${pengIdDate(opt.dari)}</b> s/d <b>${pengIdDate(opt.sampai)}</b> &nbsp;|&nbsp; Permintaan untuk kebutuhan <b>2 bulan ke depan</b> &nbsp;|&nbsp; Minimal stok: <b>${Math.round(opt.pct * 100)}%</b> dari pemakaian per bulan &nbsp;|&nbsp; Permintaan hanya untuk barang berstatus <b>Reorder Limit / Habis</b></div>
       ${pengTableHtml(d, 'print')}
+      ${d.lainnya.length ? `<div class="per">Lainnya = ${esc(d.lainnya.join(', '))}</div>` : ''}
       <div class="sign">
         <div><div>Dibuat oleh,</div><div class="box"></div><div class="nm">${esc(currentActiveName || '')}</div></div>
         <div><div>Diperiksa oleh,</div><div class="box"></div><div class="nm">(................................)</div></div>
@@ -3152,7 +3288,7 @@ function pengDownloadExcel() {
     for(let i = 0; i < nc; i++) head1.push("");
     head1.push("Pemakaian Per Bulan", "Sisa Stok Sekarang", `Minimal Stok (${Math.round(opt.pct * 100)}%/bulan)`, "Permintaan 2 Bulan ke Depan", "Taksiran Harga", "", "Keterangan");
     const head2 = ["", "", "", ""].concat(d.cols, ["Total", "", "", "", "", "Harga Satuan", "Total Harga", ""]);
-    const aoa = [[`FORM PENGAJUAN PERMINTAAN BARANG - ${d.label.toUpperCase()}`], [`Periode pemakaian: ${pengIdDate(opt.dari)} s/d ${pengIdDate(opt.sampai)} | Department: ${opt.dept || 'Semua'}`], [], head1, head2];
+    const aoa = [[`FORM PENGAJUAN PERMINTAAN BARANG - ${d.label.toUpperCase()}`], [`Periode pemakaian: ${pengIdDate(opt.dari)} s/d ${pengIdDate(opt.sampai)} | Line: ${opt.line || 'Semua'}${d.lainnya.length ? ' | Lainnya = ' + d.lainnya.join(', ') : ''}`], [], head1, head2];
     d.rows.forEach((r, i) => aoa.push([i + 1, r.kode, r.nama, r.satuan].concat(r.perLine, [r.total, r.perBulan, r.sisa, r.minStok, r.permintaan, r.harga || "", r.totalHarga || "", [r.auto, r.ket].filter(Boolean).join(" - ")])));
     const lastCol = 4 + nc + 1 + 4 + 2; // indeks kolom Keterangan
     aoa.push([]);
