@@ -644,7 +644,7 @@ h2::before{background:#7c5cf5;}
       <div id="pengajuan" class="tab-content">
         <div class="card">
           <h3 style="margin-top:0;">Pengajuan Permintaan Barang (Per 2 Bulan)</h3>
-          <p style="font-size:13px; color:#64748b; margin-top:0;">Pemakaian actual dihitung otomatis dari <strong>Log Transaksi</strong> (barang keluar berstatus DONE) pada periode yang dipilih. Pemakaian per bulan = total / 2, minimal stok = persen x pemakaian per bulan, dan <strong>Permintaan = kebutuhan 2 bulan ke depan + minimal stok - sisa stok sekarang</strong>, dihitung untuk <strong>semua barang yang berpotensi kurang</strong>, termasuk yang statusnya masih Aman. Selain Produksi, tabel hanya menampilkan barang Habis, Reorder Limit, atau berpotensi shortage.</p>
+          <p style="font-size:13px; color:#64748b; margin-top:0;">Pemakaian actual dihitung otomatis dari <strong>Log Transaksi</strong> (barang keluar berstatus DONE) pada periode yang dipilih. Pemakaian per bulan = total / 2, minimal stok = persen x pemakaian per bulan, dan <strong>Permintaan = kebutuhan 2 bulan ke depan + minimal stok - sisa stok sekarang</strong>, dihitung untuk <strong>semua barang yang berpotensi kurang</strong>, termasuk yang statusnya masih Aman. Barang Habis / Reorder Limit selalu punya angka permintaan (bila perlu memakai Min Stok Master Data). Selain Produksi, tabel hanya menampilkan barang Habis, Reorder Limit, atau berpotensi shortage.</p>
           <div class="row">
             <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari</label><input type="date" id="pengDari" onchange="renderPengajuan()"></div>
             <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai</label><input type="date" id="pengSampai" onchange="renderPengajuan()"></div>
@@ -3093,8 +3093,11 @@ function pengHitung(prefix, opt) {
     const sisa = st.sisa;
     const minStok = Math.ceil(perBulan * opt.pct - 1e-9);
     // Berlaku untuk semua status: barang "Aman" pun diajukan kalau sisa stok tidak cukup untuk 2 bulan ke depan + minimal stok
-    const permintaan = Math.max(0, Math.ceil(total + minStok - sisa - 1e-9));
+    let permintaan = Math.max(0, Math.ceil(total + minStok - sisa - 1e-9));
     const kritis = st.priority <= 1; // Habis atau Reorder Limit
+    // Reorder Limit / Habis WAJIB ada angkanya: kalau rumus di atas hasilnya 0, hitung memakai Min Stok master data (paling sedikit 1)
+    const isiUlang = kritis && permintaan === 0;
+    if(isiUlang) permintaan = Math.max(1, Math.ceil(total + Number(m.minStock || 0) - sisa - 1e-9));
     const tampil = prefix === "PROD" ? (total > 0 || permintaan > 0) : (kritis || permintaan > 0);
     if(!opt.tampilSemua && !tampil) return;
     const ex = pengExtra[m.barcode] || {};
@@ -3103,7 +3106,7 @@ function pengHitung(prefix, opt) {
       kode: m.barcode, nama: m.nama, satuan: m.satuan || "",
       perLine: cols.map(c => (c === "Lainnya" && lainnya.length) ? lainnya.reduce((a, k) => a + (u[k] || 0), 0) : (u[c] || 0)), total, perBulan, sisa, minStok, permintaan,
       harga, totalHarga: harga * permintaan, ket: ex.ket || "",
-      auto: sisa < 0 ? "Stok minus (pakai jatah min)" : sisa === 0 ? "Habis" : kritis ? "Reorder Limit" : permintaan > 0 ? "Potensi shortage" : ""
+      auto: sisa < 0 ? "Stok minus (pakai jatah min)" : sisa === 0 ? "Habis" : kritis ? (isiUlang ? "Reorder Limit (sesuai Min Stok)" : "Reorder Limit") : permintaan > 0 ? "Potensi shortage" : ""
     });
   });
   const kat = pengKategoriList().find(k => k.prefix === prefix) || { label: prefix };
