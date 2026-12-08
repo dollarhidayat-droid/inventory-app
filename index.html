@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inventory Stok HR-GA PT Argapura</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;margin:0;background:#f1f5f9;color:#334155;line-height:1.5;overflow-x:hidden}
@@ -188,75 +188,77 @@ tr:nth-child(even) { background-color: #fcfdfe; }
 @media(max-width:1100px){.c3,.c4,.c5{grid-column:span 6}.c6{grid-column:span 12}}
 @media(max-width:700px){.dg>.card{grid-column:span 12}}
 
-/* ===== SIDEBAR BIRU (logo di tengah, tab aktif menyatu ke konten) ===== */
-:root{--bg:#eceafb; --sbw:292px;}
+/* ===== SIDEBAR BIRU (ukuran mengikuti desain; ikut mengecil di layar pendek) ===== */
+:root{--bg:#eceafb; --u:clamp(.43px, calc((100vh - 16px) / 1510), .59px); --sbw:calc(calc(492 * var(--u)) + 20px);}
 body{background:var(--bg);}
 .sidebar,.topbar,#dashboard{font-family:'Poppins','Segoe UI',sans-serif;}
-.sidebar{width:276px; top:8px; left:10px; bottom:8px; padding:0 0 12px; overflow:hidden; border:0; border-radius:30px; color:#fff;
-  background:linear-gradient(180deg,#5593f6 0%,#4a7fec 50%,#3b64da 100%); box-shadow:0 14px 34px rgba(59,100,218,.35);}
+.sidebar{font-family:'Nunito','Segoe UI',sans-serif; width:calc(492 * var(--u)); top:8px; left:10px; bottom:8px; padding:0 0 calc(83 * var(--u)); overflow:hidden; color:#fff;
+  border:2px solid rgba(190,212,255,.85); border-radius:calc(50 * var(--u));
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20492%201510%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%200H215C120%2018%2045%2062%200%20135Z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.16%22/%3E%3Cpath%20d%3D%22M0%200H130C75%2020%2030%2055%200%20100Z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.16%22/%3E%3Cpath%20d%3D%22M0%20135C45%2062%20120%2018%20215%200%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M300%201105C390%201115%20455%201095%20492%201065V1100C440%201112%20380%201115%20300%201105Z%22%20fill%3D%22%237fc4ff%22%20fill-opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M0%201448C70%201505%20190%201515%20300%201480C390%201450%20450%201440%20492%201415V1510H0Z%22%20fill%3D%22%238ec5ff%22%20fill-opacity%3D%22.38%22/%3E%3Cpath%20d%3D%22M110%201510C250%201500%20390%201495%20492%201440V1510Z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.30%22/%3E%3C/svg%3E") center/100% 100% no-repeat, radial-gradient(ellipse 75% 38% at 105% 50%, rgba(150,120,255,.55), transparent 70%),
+    linear-gradient(180deg,#608cf2 0%,#3d70da 24%,#2a5fcb 52%,#3a62d4 76%,#2236c2 93%,#3d5fd8 100%);
+  box-shadow:0 8px 26px rgba(52,80,200,.35), inset 0 0 14px rgba(255,255,255,.28);}
 .main-content{margin-left:var(--sbw); max-width:calc(100% - var(--sbw)); background:transparent;}
-.sb-toggle{position:absolute; top:14px; right:14px; width:36px; height:36px; padding:0; border-radius:50%; background:rgba(255,255,255,.22); font-size:20px; line-height:1; box-shadow:0 4px 10px rgba(20,45,130,.25); z-index:2;}
+.sidebar button{font-family:inherit;}
+.sidebar button:hover{transform:none;}
+.sb-toggle{position:absolute; top:calc(36 * var(--u)); right:calc(34 * var(--u)); width:calc(66 * var(--u)); height:calc(66 * var(--u)); padding:0 0 calc(6 * var(--u)); border-radius:50%; background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.35); font-size:calc(52 * var(--u)); font-weight:800; line-height:1; box-shadow:0 5px 12px rgba(20,45,130,.28); z-index:2;}
 .sb-toggle:hover{background:rgba(255,255,255,.35);}
-.sidebar-brand{flex-direction:column; text-align:center; gap:0; margin:0; padding:30px 16px 4px;}
-.sb-logo{width:92px; height:92px; border-radius:50%; background:#fff; border:5px solid rgba(255,255,255,.55); background-clip:padding-box; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 8px 20px rgba(20,45,130,.28); flex-shrink:0;}
-.sidebar-brand .sb-logo img{width:70px; height:70px; object-fit:contain; border-radius:0; box-shadow:none;}
-.sb-logo span{color:#3b64da; font-size:34px; font-weight:800;}
+.sidebar-brand{flex-direction:column; flex-shrink:0; text-align:center; gap:0; margin:0; padding:calc(26 * var(--u)) 10px 0;}
+.sb-logo{width:calc(134 * var(--u)); height:calc(134 * var(--u)); border-radius:50%; background:#fff; border:calc(5 * var(--u)) solid rgba(190,215,255,.9); display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 6px 16px rgba(20,45,130,.3); flex-shrink:0;}
+.sidebar-brand .sb-logo img{width:calc(104 * var(--u)); height:calc(104 * var(--u)); object-fit:contain; border-radius:0; box-shadow:none;}
+.sb-logo span{color:#2f58d6; font-size:calc(56 * var(--u)); font-weight:800;}
 .sb-logo img[style*="block"] + span{display:none;}
-.sidebar-brand h1{color:#fff; font-size:21px; margin-top:10px; letter-spacing:2px; text-transform:uppercase;}
-.sidebar-brand p{color:#e3ecff; font-weight:400; font-size:12.5px;}
-.sidebar-nav{position:relative; flex:1; min-height:0; padding:24px 0 24px 20px; gap:4px; overflow-x:hidden; overflow-y:auto; flex-wrap:nowrap; scrollbar-width:none;}
+.sidebar-brand h1{color:#fff; font-size:calc(35 * var(--u)); font-weight:800; line-height:1.2; margin-top:calc(10 * var(--u)); letter-spacing:calc(3 * var(--u)); text-transform:uppercase; white-space:nowrap;}
+.sidebar-brand p{display:none;}
+.sidebar-nav{position:relative; flex:0 1 auto; min-height:0; margin-top:calc(30 * var(--u)); padding:0; gap:0; flex-wrap:nowrap; overflow-x:hidden; overflow-y:auto; scrollbar-width:none;}
 .sidebar-nav>*{flex-shrink:0;}
-.nav-pill{position:absolute; left:20px; right:0; top:0; height:0; background:var(--bg); border-radius:26px 0 0 26px; z-index:0; pointer-events:none; transition:transform .05s linear, height .05s linear;}
-.nav-pill::before,.nav-pill::after{content:''; position:absolute; right:0; width:24px; height:24px;}
-.nav-pill::before{top:-24px; background:radial-gradient(circle at 0 0, transparent 23.5px, var(--bg) 24px);}
-.nav-pill::after{bottom:-24px; background:radial-gradient(circle at 0 100%, transparent 23.5px, var(--bg) 24px);}
+.nav-pill{position:absolute; left:calc(26 * var(--u)); right:calc(26 * var(--u)); top:0; height:0; border-radius:99px; background:linear-gradient(100deg,#fff 0%,#eef0ff 55%,#cdd0ff 100%); box-shadow:inset 0 0 8px #fff, 0 4px 12px rgba(20,40,140,.28); z-index:0; pointer-events:none; transition:transform .05s linear, height .05s linear;}
 .nav-pill.no-anim{transition:none;}
-.nav-btn{position:relative; z-index:1; gap:14px; padding:12px 12px 12px 22px; border-radius:26px 0 0 26px; color:#fff; font-family:inherit; font-weight:500; font-size:13.5px; background:transparent; white-space:nowrap;}
-.nav-btn:hover{background:rgba(255,255,255,.13); color:#fff;}
-.nav-btn.active,.nav-btn.walking,.nav-btn.active:hover,.nav-btn.walking:hover{background:transparent; color:#2f58d6; font-weight:700; box-shadow:none;}
+.nav-btn{position:relative; z-index:1; width:100%; height:calc(67 * var(--u)); gap:calc(28 * var(--u)); padding:0 calc(26 * var(--u)) 0 calc(72 * var(--u)); border-radius:99px; color:#fff; font-size:calc(27 * var(--u)); font-weight:700; background:transparent; white-space:nowrap; line-height:1.2;}
+.nav-btn:hover{background:transparent; color:#dfe8ff; box-shadow:none;}
+.nav-btn.active,.nav-btn.walking,.nav-btn.active:hover,.nav-btn.walking:hover{background:transparent; color:#0b2fb4; font-weight:800; box-shadow:none;}
 .nav-ico{display:flex; flex-shrink:0;}
-.nav-ico svg{width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
-.nav-section-label{color:#cfdcff; margin:10px 0 0 22px;}
-.sidebar-userbox{margin:6px 14px 8px; padding:9px 14px; background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.22); color:#e3ecff; font-size:11px;}
-.sidebar-userbox .role-pill{background:#fff; color:#2f58d6; margin:0 10px 0 0; font-size:9.5px; padding:2px 8px;}
-.sidebar-userbox .change-pass-link,.sidebar-userbox .change-pass-link:hover{display:inline; color:#fff; margin:0;}
-.sidebar-logout{margin:0 14px; width:auto; padding:8px; border-color:rgba(255,255,255,.55) !important; color:#fff !important;}
-.sidebar-logout:hover{background:rgba(255,255,255,.15) !important;}
+.nav-ico svg{width:calc(40 * var(--u)); height:calc(40 * var(--u)); stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.nav-section-label{color:#bfe0ff; font-size:calc(21 * var(--u)); font-weight:800; letter-spacing:calc(3 * var(--u)); margin:calc(30 * var(--u)) calc(42 * var(--u)) calc(2 * var(--u)); padding:calc(24 * var(--u)) 0 0 calc(19 * var(--u)); border-top:1px solid rgba(255,255,255,.4);}
+.sidebar-userbox{flex-shrink:0; margin:auto calc(30 * var(--u)) 0; padding:calc(26 * var(--u)) calc(18 * var(--u)) calc(20 * var(--u)); border-radius:calc(28 * var(--u)); background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); box-shadow:inset 0 0 12px rgba(255,255,255,.15), 0 6px 16px rgba(20,40,140,.2);}
+.su-top{display:flex; align-items:center; padding-left:calc(4 * var(--u)); min-height:calc(74 * var(--u));}
+.su-av{width:calc(74 * var(--u)); height:calc(74 * var(--u)); border-radius:50%; background:linear-gradient(160deg,#fff,#dcdcff); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.su-av svg{width:calc(44 * var(--u)); height:calc(44 * var(--u)); fill:#6a4fe0;}
+.su-info{min-width:0; margin-left:calc(14 * var(--u)); padding-left:calc(14 * var(--u)); border-left:1px solid rgba(255,255,255,.35); line-height:1.3;}
+.sidebar-userbox strong{display:block; color:#fff; font-size:calc(25 * var(--u)); font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.sidebar-userbox .role-pill{margin:calc(5 * var(--u)) 0 0; background:#a9d6ff; color:#12359e; font-size:calc(19 * var(--u)); font-weight:800; padding:0 calc(20 * var(--u)); line-height:calc(34 * var(--u));}
+.sidebar-userbox .change-pass-link,.sidebar-userbox .change-pass-link:hover{display:flex; align-items:center; width:100%; height:calc(60 * var(--u)); margin:calc(20 * var(--u)) 0 0; padding:0 calc(30 * var(--u)) 0 calc(40 * var(--u)); border-radius:99px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.22); color:#fff; font-size:calc(23 * var(--u)); font-weight:700; text-decoration:none;}
+.sidebar-userbox .change-pass-link:hover{background:rgba(255,255,255,.28);}
+.change-pass-link svg,.sidebar-logout svg{fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0;}
+.change-pass-link svg{width:calc(32 * var(--u)); height:calc(32 * var(--u));}
+.change-pass-link span{margin-left:calc(28 * var(--u));} .change-pass-link svg:last-child{margin-left:auto;}
+.sidebar .sidebar-logout{flex-shrink:0; width:auto; height:calc(80 * var(--u)); margin:calc(30 * var(--u)) calc(30 * var(--u)) 0; padding:0; gap:calc(28 * var(--u)); border-radius:calc(30 * var(--u)); background:rgba(255,255,255,.16) !important; border:1px solid rgba(255,255,255,.35) !important; color:#fff !important; font-size:calc(27 * var(--u)); font-weight:800; box-shadow:inset 0 0 12px rgba(255,255,255,.18);}
+.sidebar .sidebar-logout:hover{background:rgba(255,255,255,.28) !important;}
+.sidebar-logout svg{width:calc(38 * var(--u)); height:calc(38 * var(--u));}
 /* Sidebar diciutkan: tinggal ikon */
 @media (min-width:901px){
-  body.sb-mini{--sbw:100px;}
-  .sb-mini .sidebar{width:84px;}
+  body.sb-mini{--sbw:104px;}
+  .sb-mini .sidebar{width:84px; padding-bottom:14px; border-radius:28px;}
   .sb-mini .sb-toggle{position:static; margin:10px auto 0; flex-shrink:0; transform:rotate(180deg);}
-  .sb-mini .sidebar-brand{padding:10px 0 0;}
-  .sb-mini .sb-logo{width:56px; height:56px;}
-  .sb-mini .sidebar-brand .sb-logo img{width:42px; height:42px;}
-  .sb-mini .sidebar-brand>div:last-child,.sb-mini .sidebar-userbox,.sb-mini .nav-txt,.sb-mini .nav-section-label{display:none;}
-  .sb-mini .sidebar-nav{padding-left:12px;}
-  .sb-mini .nav-pill{left:12px;}
-  .sb-mini .sidebar-logout{font-size:0; margin:8px 14px 0;}
-  .sb-mini .sidebar-logout::after{content:'\23FB'; font-size:18px;}
+  .sb-mini .sidebar-brand{padding:8px 0 0;}
+  .sb-mini .sb-logo{width:54px; height:54px;} .sb-mini .sidebar-brand .sb-logo img{width:40px; height:40px;}
+  .sb-mini .sidebar-brand>div:last-child,.sb-mini .sidebar-userbox,.sb-mini .nav-txt,.sb-mini .nav-section-label,.sb-mini .sidebar-logout span{display:none;}
+  .sb-mini .nav-pill{left:10px; right:10px;}
+  .sb-mini .nav-btn{justify-content:center; padding:0;}
+  .sb-mini .sidebar .sidebar-logout{margin:auto 12px 0;}
 }
 @media (max-width: 900px){
-  .sidebar{width:100%; top:0; left:0; bottom:auto; border-radius:0 0 26px 26px; padding:0 0 14px;}
+  :root{--u:.56px;}
+  .sidebar{width:100%; top:0; left:0; bottom:auto; border-radius:0 0 26px 26px; padding:0 0 16px;}
   .sb-toggle{display:none;}
-  .sidebar-nav{flex-direction:row; flex-wrap:wrap; padding:12px 14px; gap:4px; flex:none;}
+  .sidebar-nav{flex-direction:row; flex-wrap:wrap; width:100%; padding:0 10px; gap:4px;}
   .nav-pill{display:none;}
-  .nav-btn{width:auto; padding:10px 14px; border-radius:20px;}
-  .nav-btn.active,.nav-btn.walking{background:var(--bg);}
-  .sidebar-userbox,.sidebar-logout{width:auto; flex:1 1 100%;}
+  .nav-btn{width:auto; height:42px; padding:0 14px; gap:10px;}
+  .nav-btn.active,.nav-btn.walking{background:#fff;}
+  .nav-section-label{width:100%; margin:6px 10px;}
+  .sidebar-userbox,.sidebar .sidebar-logout{width:auto; flex:1 1 100%; margin:12px 14px 0;}
+  .sidebar .sidebar-logout{flex:none; width:calc(100% - 28px);}
   .main-content{margin-left:0; max-width:100%;}
 }
-
-/* Layar pendek (laptop): sidebar dipadatkan supaya semua menu terlihat */
-@media (min-width:901px) and (max-height:860px){
-  .sidebar-brand{padding-top:12px;} .sb-logo{width:58px; height:58px; border-width:3px;} .sidebar-brand .sb-logo img{width:44px; height:44px;}
-  .sidebar-brand h1{font-size:15px; margin-top:4px;} .sidebar-brand p{display:none;}
-  .sidebar-nav{padding-top:12px; padding-bottom:6px; gap:0;} .nav-btn{padding-top:7px; padding-bottom:7px; font-size:12.5px;} .nav-ico svg{width:17px; height:17px;}
-  .nav-section-label{margin-top:3px;}
-  .sidebar-userbox{padding:5px 12px; margin-bottom:5px;} .sidebar-logout{padding:5px;}
-  .sidebar-nav{scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.5) transparent;}
-}
-.sidebar-logout{font-family:inherit;}
 
 /* ===== TEMA UNGU-BIRU UNTUK KONTEN ===== */
 button{background:#6d5ae6;} button:hover{background:#5a47d1; box-shadow:0 4px 8px -2px rgba(109,90,230,.35);}
@@ -381,11 +383,13 @@ h2::before{background:#7c5cf5;}
       <button class="nav-btn admin-only" data-tab="akun" onclick="switchTab('akun', this)">Account Management</button>
     </nav>
     <div class="sidebar-userbox">
-      Masuk sebagai:<br><strong id="lblActiveUser"></strong><br>
-      <span class="role-pill" id="lblActiveRole"></span>
-      <button type="button" class="change-pass-link" onclick="openChangePasswordModal()">Ubah Password</button>
+      <div class="su-top">
+        <span class="su-av"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></span>
+        <div class="su-info"><strong id="lblActiveUser"></strong><span class="role-pill" id="lblActiveRole"></span></div>
+      </div>
+      <button type="button" class="change-pass-link" onclick="openChangePasswordModal()"><svg viewBox="0 0 24 24"><circle cx="8" cy="16" r="5"/><path d="M11.5 12.5 21 3M17 7l3 3M14.500 9.5 17 12"/></svg><span>Ganti Password</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>
-    <button id="logoutBtn" class="btn-danger sidebar-logout" onclick="doLogout()">Secure Logout</button>
+    <button id="logoutBtn" class="btn-danger sidebar-logout" onclick="doLogout()" title="Secure Logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Secure Logout</span></button>
   </aside>
 
   <div class="main-content">
