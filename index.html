@@ -123,6 +123,16 @@ tr:nth-child(even) { background-color: #fcfdfe; }
 .topbar-right{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
 .tab-content{display:none;}
 .tab-content.active{display:block;}
+.peng-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.peng-tab{padding:9px 16px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:#334155}
+.peng-tab small{font-weight:400;color:#64748b}
+.peng-tab.on{background:#0f172a;color:#fff;border-color:#0f172a}
+.peng-tab.on small{color:#cbd5e1}
+.peng-table th,.peng-table td{padding:8px 10px;font-size:13px;border:1px solid #e2e8f0;text-transform:none;letter-spacing:0}
+.peng-table th{text-align:center;background:#f1f5f9}
+.peng-table .num{text-align:right}
+.peng-table .req-on{font-weight:bold;background:#fef9c3}
+.peng-table .peng-tot td{font-weight:bold;background:#f8fafc}
 @media (max-width: 900px){
   .sidebar{position:relative; width:100%; height:auto; flex-direction:row; flex-wrap:wrap; padding:14px;}
   .sidebar-brand{width:100%;}
@@ -225,6 +235,7 @@ tr:nth-child(even) { background-color: #fcfdfe; }
       <button class="nav-btn" data-tab="budget" onclick="switchTab('budget', this)">Budget Kontrol</button>
       <button class="nav-btn" data-tab="stok" onclick="switchTab('stok', this)">Sisa Stok</button>
       <button class="nav-btn" data-tab="laporan" onclick="switchTab('laporan', this)">Log Transaksi</button>
+      <button class="nav-btn" data-tab="pengajuan" onclick="switchTab('pengajuan', this)">Pengajuan Permintaan</button>
       <div class="nav-section-label admin-only">Admin</div>
       <button class="nav-btn admin-only" data-tab="master" onclick="switchTab('master', this)">Master Data</button>
       <button class="nav-btn admin-only" data-tab="akun" onclick="switchTab('akun', this)">Account Management</button>
@@ -458,7 +469,7 @@ tr:nth-child(even) { background-color: #fcfdfe; }
           </div>
           <div style="overflow-x:auto; margin-top:15px;">
             <table>
-              <thead><tr style="background:#f1f5f9"><th>Kode</th><th>Nama Barang</th><th>Sisa Stok</th><th>Min Stok</th><th>Status Kondisi</th></tr></thead>
+              <thead><tr style="background:#f1f5f9"><th>Kode</th><th>Nama Barang</th><th>Sisa Stok</th><th>Min Stok Terpakai</th><th>Jatah Min Stok</th><th>Status Kondisi</th></tr></thead>
               <tbody id="stockBody"></tbody>
             </table>
           </div>
@@ -476,10 +487,35 @@ tr:nth-child(even) { background-color: #fcfdfe; }
           </div>
           <div style="overflow-x:auto; margin-top:15px;">
             <table>
-              <thead><tr style="background:#f1f5f9"><th>Tanggal</th><th>No. FPB</th><th>Kode</th><th>Nama</th><th>Kategori</th><th>Line</th><th>PIC</th><th>Qty</th><th>Satuan</th><th>Jenis</th><th>Status FPB</th></tr></thead>
+              <thead><tr style="background:#f1f5f9"><th>Tanggal</th><th>No. FPB</th><th>Kode</th><th>Nama</th><th>Kategori</th><th>Line</th><th>PIC</th><th>Qty</th><th>Satuan</th><th>Jenis</th><th>Status FPB</th><th>Keterangan</th></tr></thead>
               <tbody id="reportBody"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- ================= PENGAJUAN PERMINTAAN BARANG (PER 2 BULAN) ================= -->
+      <div id="pengajuan" class="tab-content">
+        <div class="card">
+          <h3 style="margin-top:0;">Pengajuan Permintaan Barang (Per 2 Bulan)</h3>
+          <p style="font-size:13px; color:#64748b; margin-top:0;">Pemakaian actual dihitung otomatis dari <strong>Log Transaksi</strong> (barang keluar berstatus DONE) pada periode yang dipilih. Pemakaian per bulan = total / 2, minimal stok = persen x pemakaian per bulan, dan <strong>Permintaan = kebutuhan 2 bulan ke depan + minimal stok - sisa stok sekarang</strong>.</p>
+          <div class="row">
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari</label><input type="date" id="pengDari" onchange="renderPengajuan()"></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai</label><input type="date" id="pengSampai" onchange="renderPengajuan()"></div>
+            <div style="flex:1; min-width:180px;"><label style="font-size:12px; color:#475569;">Department (rincian per line)</label><select id="pengDept" onchange="renderPengajuan()"><option value="">-- Semua Department --</option></select></div>
+            <div style="flex:0 0 150px;"><label style="font-size:12px; color:#475569;">Minimal Stok (%)</label><input type="number" id="pengPersen" value="30" min="0" max="100" onchange="renderPengajuan()"></div>
+          </div>
+          <div class="row" style="align-items:center;">
+            <button class="btn-small" style="background:#64748b" onclick="pengSetDefaultPeriode(true); renderPengajuan()">2 Bulan Terakhir</button>
+            <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:#475569;"><input type="checkbox" id="pengSemua" style="width:auto; margin:0;" onchange="renderPengajuan()"> Tampilkan barang tanpa pemakaian</label>
+            <button class="btn-small" style="background:#0284c7" onclick="pengCetak(false)">Cetak Kategori Ini (Landscape)</button>
+            <button class="btn-small" style="background:#0f766e" onclick="pengCetak(true)">Cetak Semua Kategori</button>
+            <button class="btn-small" style="background:#475569" onclick="pengDownloadExcel()">Download Excel</button>
+          </div>
+          <div id="pengTabs" class="peng-tabs"></div>
+          <div id="pengInfo" style="font-size:12px; color:#64748b; margin-top:10px;"></div>
+          <div style="overflow-x:auto; margin-top:6px;"><div id="pengTableWrap"></div></div>
+          <p style="font-size:12px; color:#94a3b8; margin-top:10px;">Harga Satuan dan Keterangan bisa diisi langsung di tabel (tersimpan di browser ini) dan ikut tercetak. Barang dengan sisa stok minus otomatis diberi catatan pemakaian jatah min stok.</p>
         </div>
       </div>
 
@@ -1070,6 +1106,7 @@ const TAB_TITLES = {
   budget: "Budget Kontrol",
   stok: "Sisa Stok",
   laporan: "Log Transaksi",
+  pengajuan: "Pengajuan Permintaan Barang (Per 2 Bulan)",
   master: "Master Data",
   akun: "Account Management"
 };
@@ -1089,6 +1126,7 @@ function switchTab(id, btnEl) {
 
   const titleEl = document.getElementById("topbarTitle");
   if (titleEl) titleEl.innerText = TAB_TITLES[id] || "";
+  if (id === "pengajuan" && typeof renderPengajuan === "function") renderPengajuan();
 }
 
 function showLoading(sts, txt = "Sinkronisasi Data Google Sheets...") { 
@@ -1140,6 +1178,7 @@ function fetchDatabaseAll() {
         tampilMaster();
         renderStock();
         renderReport();
+        renderPengajuan();
         renderBudgetControl();
         updateJatahInfoHint();
         renderUsersTable();
@@ -1673,6 +1712,11 @@ function tambahItemKeKeranjang() {
     return alert(`Permintaan Ditolak!\nSisa kuota bersih bulan ini untuk barang [${nama}] pada line [${line}] adalah ${dataKuota.sisa} ${satuan}.\n(Jumlah yang diminta: ${qty} | Sudah ada di keranjang: ${dataKuota.diKeranjang})`);
   }
 
+  // TRIGGER JATAH MIN STOK: kalau stok sudah 0 / tidak cukup, beri tahu bahwa jatah minimal stok akan terpakai
+  const qtySudahDiKeranjang = keranjangItems.filter(item => item.kode === code).reduce((a, item) => a + Number(item.qty), 0);
+  const peringatanMin = cekPemakaianMinStok(code, qtySudahDiKeranjang + qty);
+  if(peringatanMin && !confirm(`Stok barang [${nama}] tidak mencukupi.\n\n${peringatanMin}\n\nTetap tambahkan ke FPB?`)) return;
+
   const existingIndex = keranjangItems.findIndex(item => item.kode === code);
   if(existingIndex > -1) {
     keranjangItems[existingIndex].qty += qty;
@@ -1702,9 +1746,11 @@ function renderKeranjang() {
   }
 
   keranjangItems.forEach((item, index) => {
+    const infoMin = cekPemakaianMinStok(item.kode, item.qty);
+    const notaMin = infoMin ? `<div style="font-size:11px; color:#c2410c; margin-top:3px;">&#9888; ${infoMin}</div>` : "";
     tbody.innerHTML += `<tr>
       <td><strong>${item.kode}</strong></td>
-      <td>${item.nama}</td>
+      <td>${item.nama}${notaMin}</td>
       <td>${item.kategori}</td>
       <td><strong>${item.qty}</strong></td>
       <td>${item.satuan}</td>
@@ -1934,6 +1980,7 @@ document.getElementById("btnEksekusiSelesai").onclick = function() {
   .then(resObj => {
     if(resObj.status === "SUCCESS") {
       showDoneMessage(`FPB ${currentSelectedSpbNo} Berhasil diselesaikan! Stok berkurang.`);
+      if(resObj.adaPakaiMinStok) alert(resObj.message);
       fetchDatabaseAll();
 
       document.getElementById("mdStatusBadge").innerHTML = `<span class="badge-done">DONE</span>`;
@@ -2344,18 +2391,12 @@ function renderStock() {
     if(filterKat && m.kategori !== filterKat) return;
     if(search && !(m.nama.toLowerCase().includes(search) || m.barcode.toLowerCase().includes(search))) return;
 
-    let sisa = Number(MEMORY.stockAwal[m.barcode] || 0);
-    MEMORY.transaksi.forEach(t => {
-      if(t.kode === m.barcode) {
-        if(t.jenis === "Masuk") sisa += Number(t.qty);
-        if(t.jenis === "Keluar" && t.statusSpb === "DONE") sisa -= Number(t.qty);
-      }
-    });
-
-    let statusKondisi = `<span class="status-aman">Stok Aman</span>`;
-    let priority = 2;
-    if(sisa <= Number(m.minStock || 0)) { statusKondisi = `<span class="status-warning">Reorder Limit</span>`; priority = 1; }
-    if(sisa <= 0) { statusKondisi = `<span class="status-habis">HABIS</span>`; priority = 0; }
+    const r = hitungSisaStok(m.barcode, m.minStock);
+    const sisa = r.sisa, priority = r.priority;
+    const over = r.over > 0 ? ` <small style="color:#b91c1c; font-weight:bold;">(+${r.over} melebihi jatah)</small>` : "";
+    const terpakaiHtml = r.terpakai > 0
+      ? `<strong style="color:#c2410c">${r.terpakai}</strong> ${m.satuan}${over}`
+      : `<span style="color:#94a3b8">0</span> ${m.satuan}`;
 
     rows.push({
       priority,
@@ -2364,15 +2405,16 @@ function renderStock() {
         <td><strong>${m.barcode}</strong></td>
         <td>${m.nama}</td>
         <td><strong style="color:${sisa<=0?'#ef4444':'#0f172a'}">${sisa}</strong> ${m.satuan}</td>
-        <td>${m.minStock || 0}</td>
-        <td>${statusKondisi}</td>
+        <td>${terpakaiHtml}</td>
+        <td>${r.jatah} ${m.satuan}</td>
+        <td>${statusKondisiHtml(r)}</td>
       </tr>`
     });
   });
 
   rows.sort((a, b) => a.priority - b.priority || a.sisa - b.sisa);
 
-  tbody.innerHTML = rows.length ? rows.map(r => r.html).join("") : `<tr><td colspan="5" style="text-align:center; color:#94a3b8;">Tidak ada data stok.</td></tr>`;
+  tbody.innerHTML = rows.length ? rows.map(r => r.html).join("") : `<tr><td colspan="6" style="text-align:center; color:#94a3b8;">Tidak ada data stok.</td></tr>`;
 }
 
 function renderReport() {
@@ -2406,9 +2448,10 @@ function renderReport() {
       <td>${t.satuan}</td>
       <td><span style="font-weight:bold; color:${t.jenis==='Masuk'?'#10b981':'#f97316'}">${t.jenis}</span></td>
       <td>${t.statusSpb || "DONE"}</td>
+      <td style="min-width:220px; font-size:12px; color:${t.keterangan && t.keterangan !== '-' ? '#c2410c' : '#94a3b8'}">${t.keterangan || "-"}</td>
     </tr>`;
   });
-  tbody.innerHTML = html || `<tr><td colspan="11" style="text-align:center;">Log transaksi kosong.</td></tr>`;
+  tbody.innerHTML = html || `<tr><td colspan="12" style="text-align:center;">Log transaksi kosong.</td></tr>`;
 }
 
 function tampilMaster() {
@@ -2581,11 +2624,42 @@ function hitungSisaStok(barcode, minStock) {
       if(t.jenis === "Keluar" && t.statusSpb === "DONE") sisa -= Number(t.qty);
     }
   });
+  // Jatah minimal stok: kalau sisa < 0, minusnya dianggap memakai jatah Min Stok (master data)
+  const jatah = Number(minStock || 0);
+  const terpakai = sisa < 0 ? Math.min(-sisa, jatah) : 0;
+  const over = sisa < 0 ? Math.max(0, -sisa - jatah) : 0;
   let status = "Stok Aman";
-  let priority = 2; // 0 = HABIS, 1 = Reorder Limit, 2 = Aman (sama seperti urutan di renderStock())
-  if(sisa <= Number(minStock || 0)) { status = "Reorder Limit"; priority = 1; }
-  if(sisa <= 0) { status = "HABIS"; priority = 0; }
-  return { sisa, status, priority };
+  let priority = 2; // 0 = HABIS (sisa <= 0), 1 = Reorder Limit, 2 = Aman
+  if(sisa <= jatah) { status = "Reorder Limit"; priority = 1; }
+  if(sisa <= 0) {
+    priority = 0;
+    if(sisa === 0) status = "HABIS";
+    else if(over > 0) status = "Over Jatah";
+    else if(terpakai >= jatah) status = "Jatah Min Habis";
+    else status = "Pakai Min Stok";
+  }
+  return { sisa, status, priority, jatah, terpakai, over, sisaJatah: jatah - terpakai };
+}
+
+function statusKondisiHtml(r) {
+  if(r.status === "Stok Aman") return `<span class="status-aman">Stok Aman</span>`;
+  if(r.status === "Reorder Limit" || r.status === "Pakai Min Stok") return `<span class="status-warning">${r.status}</span>`;
+  if(r.status === "Over Jatah") return `<span class="status-habis" style="background:#7f1d1d; color:#fff;">Over Jatah</span>`;
+  return `<span class="status-habis">${r.status === "HABIS" ? "HABIS" : r.status}</span>`;
+}
+
+// Peringatan saat user mengisi FPB: dipakai kalau qty yang diminta (termasuk yang sudah di keranjang) melebihi stok
+function cekPemakaianMinStok(kode, qtyTotal) {
+  const m = (MEMORY.masterData || []).find(x => x.barcode === kode);
+  if(!m) return "";
+  const r = hitungSisaStok(m.barcode, m.minStock);
+  const sisaSesudah = r.sisa - Number(qtyTotal || 0);
+  if(sisaSesudah >= 0) return "";
+  const terpakaiBaru = Math.min(-sisaSesudah, r.jatah);
+  const over = Math.max(0, -sisaSesudah - r.jatah);
+  let pesan = `Stok tersedia ${Math.max(0, r.sisa)} ${m.satuan || ""}. Permintaan ini akan memakai jatah minimal stok (total terpakai ${terpakaiBaru} dari jatah ${r.jatah}).`;
+  if(over > 0) pesan += ` PERHATIAN: melebihi jatah minimal stok sebanyak ${over}.`;
+  return pesan;
 }
 
 function downloadStockExcel() {
@@ -2606,7 +2680,8 @@ function downloadStockExcel() {
           "Kategori": m.kategori || "-",
           "Sisa Stok": r.sisa,
           "Satuan": m.satuan || "-",
-          "Min Stock": m.minStock || 0,
+          "Min Stok Terpakai": r.terpakai,
+          "Jatah Min Stok": r.jatah,
           "Status Kondisi": r.status
         }
       };
@@ -2615,9 +2690,296 @@ function downloadStockExcel() {
     .map(x => x.row);
 
   const ws = XLSX.utils.json_to_sheet(dataExport);
-  ws['!cols'] = [{wch:14},{wch:30},{wch:16},{wch:12},{wch:10},{wch:10},{wch:16}];
+  ws['!cols'] = [{wch:14},{wch:30},{wch:16},{wch:12},{wch:10},{wch:18},{wch:16},{wch:18}];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Sisa Stok");
   XLSX.writeFile(wb, `Sisa_Stok_${new Date().toISOString().split('T')[0]}.xlsx`);
+}
+
+// ================= PENGAJUAN PERMINTAAN BARANG (PER 2 BULAN) =================
+// Rumus per barang (pemakaian actual diambil dari Log Transaksi: Keluar + DONE pada periode terpilih):
+//   Total pemakaian 2 bulan (actual) = jumlah qty keluar pada periode (dirinci per line / department)
+//   Pemakaian per bulan              = total 2 bulan / 2
+//   Minimal stok                     = pembulatan ke atas (persen x pemakaian per bulan), default 30%
+//   Permintaan                       = kebutuhan 2 bulan ke depan (= total 2 bulan actual) + minimal stok - sisa stok sekarang
+const PENG_KATEGORI = [
+  { prefix: "PROD", label: "Produksi" },
+  { prefix: "APD", label: "APD" },
+  { prefix: "LAB", label: "Laboratorium" },
+  { prefix: "ATK", label: "ATK" },
+  { prefix: "DAPUR", label: "Dapur" }
+];
+let pengAktif = "PROD";
+let pengExtra = {};
+try { pengExtra = JSON.parse(localStorage.getItem('pengajuanExtraLocal') || '{}') || {}; } catch(e) { pengExtra = {}; }
+function pengSaveExtra() { try { localStorage.setItem('pengajuanExtraLocal', JSON.stringify(pengExtra)); } catch(e) {} }
+
+function pengLocalDate(d) {
+  const x = new Date(d); if(isNaN(x.getTime())) return "";
+  return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+}
+function pengIdDate(s) { if(!s) return "-"; const p = s.split("-"); return `${p[2]}/${p[1]}/${p[0]}`; }
+function pengFmt(n) { return (Math.round(Number(n || 0) * 10) / 10).toLocaleString('id-ID'); }
+function pengPrefix(barcode) { return String(barcode || "").split("-")[0].toUpperCase(); }
+function pengKategoriList() {
+  const list = PENG_KATEGORI.slice();
+  const known = new Set(list.map(k => k.prefix));
+  (MEMORY.masterData || []).forEach(m => {
+    const p = pengPrefix(m.barcode);
+    if(p && !known.has(p)) { known.add(p); list.push({ prefix: p, label: p }); }
+  });
+  return list;
+}
+
+function pengSetDefaultPeriode(force) {
+  const dari = document.getElementById('pengDari'), sampai = document.getElementById('pengSampai');
+  if(!dari || !sampai) return;
+  if(!force && dari.value && sampai.value) return;
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth() - 2, now.getDate() + 1);
+  sampai.value = pengLocalDate(now);
+  dari.value = pengLocalDate(start);
+}
+
+// Hitung data satu kategori. opt = { dari, sampai, dept, pct (0.3), tampilSemua }
+function pengHitung(prefix, opt) {
+  const items = (MEMORY.masterData || []).filter(m => pengPrefix(m.barcode) === prefix)
+    .sort((a, b) => String(a.barcode).localeCompare(String(b.barcode)));
+  const usage = {};
+  (MEMORY.transaksi || []).forEach(t => {
+    if(t.jenis !== "Keluar" || t.statusSpb !== "DONE") return;
+    if(pengPrefix(t.kode) !== prefix) return;
+    const tgl = pengLocalDate(t.tanggal); if(!tgl) return;
+    if(opt.dari && tgl < opt.dari) return;
+    if(opt.sampai && tgl > opt.sampai) return;
+    if(opt.dept && t.department !== opt.dept) return;
+    const key = opt.dept ? (t.line || "-") : (t.department || "Tanpa Dept");
+    if(!usage[t.kode]) usage[t.kode] = {};
+    usage[t.kode][key] = (usage[t.kode][key] || 0) + (Number(t.qty) || 0);
+  });
+
+  const used = new Set();
+  Object.values(usage).forEach(u => Object.keys(u).forEach(k => used.add(k)));
+  const order = opt.dept ? (SECTION_MAP[opt.dept] || []) : Object.keys(SECTION_MAP);
+  const cols = order.filter(k => used.has(k));
+  used.forEach(k => { if(cols.indexOf(k) === -1) cols.push(k); });
+
+  const rows = [];
+  items.forEach(m => {
+    const u = usage[m.barcode] || {};
+    const total = Object.values(u).reduce((a, b) => a + b, 0);
+    const perBulan = total / 2;
+    const sisa = hitungSisaStok(m.barcode, m.minStock).sisa;
+    const minStok = Math.ceil(perBulan * opt.pct - 1e-9);
+    const permintaan = Math.max(0, Math.ceil(total + minStok - sisa - 1e-9));
+    if(!opt.tampilSemua && total <= 0 && permintaan <= 0) return;
+    const ex = pengExtra[m.barcode] || {};
+    const harga = Number(ex.harga) || 0;
+    rows.push({
+      kode: m.barcode, nama: m.nama, satuan: m.satuan || "",
+      perLine: cols.map(c => u[c] || 0), total, perBulan, sisa, minStok, permintaan,
+      harga, totalHarga: harga * permintaan, ket: ex.ket || "",
+      auto: sisa < 0 ? "Stok minus (memakai jatah min stok)" : ""
+    });
+  });
+  const kat = pengKategoriList().find(k => k.prefix === prefix) || { label: prefix };
+  return {
+    prefix, label: kat.label, cols, rows, opt,
+    itemDiajukan: rows.filter(r => r.permintaan > 0).length,
+    grandTotal: rows.reduce((a, r) => a + r.totalHarga, 0)
+  };
+}
+
+function pengOpsiDariForm() {
+  return {
+    dari: document.getElementById('pengDari').value,
+    sampai: document.getElementById('pengSampai').value,
+    dept: document.getElementById('pengDept').value,
+    pct: Math.max(0, Number(document.getElementById('pengPersen').value) || 0) / 100,
+    tampilSemua: document.getElementById('pengSemua').checked
+  };
+}
+
+function pengTableHtml(d, mode) {
+  const edit = mode === 'screen';
+  const nc = d.cols.length;
+  const pctLabel = Math.round(d.opt.pct * 100);
+  let h = `<table class="peng-table"><thead><tr>
+    <th rowspan="2">No</th><th rowspan="2">Kode</th><th rowspan="2" style="min-width:160px;">Nama Barang</th><th rowspan="2">Satuan</th>
+    <th colspan="${nc + 1}">Total Pemakaian Per 2 Bulan (Actual)</th>
+    <th rowspan="2">Pemakaian<br>Per Bulan</th>
+    <th rowspan="2">Sisa Stok<br>Sekarang</th>
+    <th rowspan="2">Minimal Stok<br>(${pctLabel}% / bulan)</th>
+    <th rowspan="2">Permintaan<br>2 Bulan ke Depan</th>
+    <th colspan="2">Taksiran Harga</th>
+    <th rowspan="2" style="min-width:140px;">Keterangan</th>
+  </tr><tr>${d.cols.map(c => `<th>${esc(c)}</th>`).join("")}<th>Total</th><th>Harga Satuan</th><th>Total Harga</th></tr></thead><tbody>`;
+
+  if(d.rows.length === 0) {
+    h += `<tr><td colspan="${12 + nc}" style="text-align:center; color:#94a3b8;">Tidak ada pemakaian barang pada periode ini.</td></tr>`;
+  }
+  d.rows.forEach((r, i) => {
+    const hargaCell = edit
+      ? `<input type="number" min="0" value="${r.harga || ""}" placeholder="0" style="width:90px; margin:0; padding:6px 8px;" onchange="pengSetExtra('${r.kode}','harga',this.value)">`
+      : (r.harga ? NF(r.harga) : "");
+    const ketCell = edit
+      ? `<input type="text" value="${esc(r.ket).replace(/"/g, '&quot;')}" placeholder="Catatan" style="width:100%; margin:0; padding:6px 8px;" onchange="pengSetExtra('${r.kode}','ket',this.value)">${r.auto ? `<div style="font-size:11px; color:#c2410c; margin-top:3px;">${r.auto}</div>` : ""}`
+      : esc([r.auto, r.ket].filter(Boolean).join(" - "));
+    h += `<tr>
+      <td>${i + 1}</td><td>${esc(r.kode)}</td><td>${esc(r.nama)}</td><td>${esc(r.satuan)}</td>
+      ${r.perLine.map(v => `<td class="num">${v ? pengFmt(v) : ""}</td>`).join("")}
+      <td class="num"><strong>${pengFmt(r.total)}</strong></td>
+      <td class="num">${pengFmt(r.perBulan)}</td>
+      <td class="num" style="${r.sisa < 0 ? 'color:#dc2626; font-weight:bold;' : ''}">${pengFmt(r.sisa)}</td>
+      <td class="num">${pengFmt(r.minStok)}</td>
+      <td class="num req ${r.permintaan > 0 ? 'req-on' : ''}">${r.permintaan > 0 ? pengFmt(r.permintaan) : "-"}</td>
+      <td class="num">${hargaCell}</td>
+      <td class="num">${r.totalHarga ? NF(r.totalHarga) : ""}</td>
+      <td>${ketCell}</td>
+    </tr>`;
+  });
+  h += `<tr class="peng-tot"><td colspan="${8 + nc}" style="text-align:right;">Jumlah item yang diajukan</td><td class="num">${d.itemDiajukan}</td><td style="text-align:right;">TOTAL</td><td class="num">${d.grandTotal ? NF(d.grandTotal) : ""}</td><td></td></tr>`;
+  return h + `</tbody></table>`;
+}
+
+function renderPengajuan() {
+  const wrap = document.getElementById('pengTableWrap'); if(!wrap) return;
+  const deptSel = document.getElementById('pengDept');
+  if(deptSel.options.length <= 1) {
+    Object.keys(SECTION_MAP).forEach(dp => { const o = document.createElement('option'); o.value = dp; o.textContent = dp; deptSel.appendChild(o); });
+  }
+  pengSetDefaultPeriode(false);
+  const opt = pengOpsiDariForm();
+  const list = pengKategoriList();
+  if(!list.some(k => k.prefix === pengAktif)) pengAktif = list[0].prefix;
+
+  document.getElementById('pengTabs').innerHTML = list.map(k => {
+    const d = pengHitung(k.prefix, opt);
+    return `<button class="peng-tab ${k.prefix === pengAktif ? 'on' : ''}" onclick="pengPilih('${k.prefix}')">${esc(k.label)} <small>(${d.itemDiajukan} diajukan)</small></button>`;
+  }).join("");
+
+  const d = pengHitung(pengAktif, opt);
+  document.getElementById('pengInfo').innerHTML =
+    `Periode pemakaian: <strong>${pengIdDate(opt.dari)}</strong> s/d <strong>${pengIdDate(opt.sampai)}</strong> &middot; ` +
+    `Rincian per: <strong>${opt.dept ? 'Line (' + esc(opt.dept) + ')' : 'Department'}</strong> &middot; ` +
+    `${d.rows.length} barang ditampilkan, ${d.itemDiajukan} perlu diajukan.`;
+  wrap.innerHTML = pengTableHtml(d, 'screen');
+}
+
+function pengPilih(prefix) { pengAktif = prefix; renderPengajuan(); }
+
+function pengSetExtra(kode, field, val) {
+  if(!pengExtra[kode]) pengExtra[kode] = {};
+  pengExtra[kode][field] = field === 'harga' ? (Number(val) || 0) : String(val || "").trim();
+  pengSaveExtra();
+  renderPengajuan();
+}
+
+function pengCetak(semua) {
+  const opt = pengOpsiDariForm();
+  const prefixes = semua ? pengKategoriList().map(k => k.prefix) : [pengAktif];
+  const sections = [];
+  prefixes.forEach(p => {
+    const d = pengHitung(p, opt);
+    if(semua && d.rows.length === 0) return;
+    sections.push(d);
+  });
+  if(sections.length === 0 || (!semua && sections[0].rows.length === 0)) return alert("Tidak ada data pemakaian pada periode ini untuk dicetak.");
+
+  const logo = (MEMORY.settings && MEMORY.settings.logoDataUrl) ? `<img src="${MEMORY.settings.logoDataUrl}" style="height:46px;">` : "";
+  const tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+  const body = sections.map(d => `
+    <div class="sheet">
+      <div class="head">
+        <div class="logo">${logo}</div>
+        <div class="ttl">
+          <div class="co">PT ARGAPURA</div>
+          <div class="jd">FORM PENGAJUAN PERMINTAAN BARANG - ${esc(d.label.toUpperCase())}</div>
+        </div>
+        <div class="meta">
+          <div>Tanggal Cetak: <b>${tglCetak}</b></div>
+          <div>Department: <b>${opt.dept ? esc(opt.dept) : 'Semua Department'}</b></div>
+        </div>
+      </div>
+      <div class="per">Periode pemakaian actual: <b>${pengIdDate(opt.dari)}</b> s/d <b>${pengIdDate(opt.sampai)}</b> &nbsp;|&nbsp; Permintaan untuk kebutuhan <b>2 bulan ke depan</b> &nbsp;|&nbsp; Minimal stok: <b>${Math.round(opt.pct * 100)}%</b> dari pemakaian per bulan</div>
+      ${pengTableHtml(d, 'print')}
+      <div class="sign">
+        <div><div>Dibuat oleh,</div><div class="box"></div><div class="nm">${esc(currentActiveName || '')}</div></div>
+        <div><div>Diperiksa oleh,</div><div class="box"></div><div class="nm">(................................)</div></div>
+        <div><div>Disetujui oleh,</div><div class="box"></div><div class="nm">(................................)</div></div>
+      </div>
+    </div>`).join("");
+
+  const win = window.open('', '_blank');
+  if(!win) return alert("Pop-up diblokir browser. Izinkan pop-up untuk mencetak.");
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pengajuan Permintaan Barang</title>
+  <style>
+    @page { size: A4 landscape; margin: 8mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; font-size: 10px; }
+    .toolbar { padding: 10px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
+    .toolbar button { padding: 8px 18px; font-size: 14px; cursor: pointer; }
+    .sheet { padding: 6px 4px; page-break-after: always; }
+    .sheet:last-child { page-break-after: auto; }
+    .head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
+    .logo { width: 70px; }
+    .ttl { flex: 1; text-align: center; }
+    .co { font-size: 15px; font-weight: bold; }
+    .jd { font-size: 13px; font-weight: bold; margin-top: 2px; }
+    .meta { font-size: 10px; text-align: right; line-height: 1.5; }
+    .per { margin: 6px 0; font-size: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    th, td { border: 1px solid #000; padding: 3px 4px; font-size: 9px; text-align: left; text-transform: none; letter-spacing: 0; }
+    th { background: #e5e7eb; text-align: center; font-weight: bold; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+    .num { text-align: right; }
+    .req-on { font-weight: bold; background: #fef9c3; }
+    .peng-tot td { font-weight: bold; background: #f3f4f6; }
+    .sign { display: flex; justify-content: space-around; margin-top: 14px; page-break-inside: avoid; font-size: 10px; text-align: center; }
+    .sign .box { height: 50px; width: 180px; border-bottom: 1px solid #000; margin: 0 auto; }
+    .sign .nm { margin-top: 3px; }
+    @media print { .toolbar { display: none; } }
+  </style></head><body>
+  <div class="toolbar"><button onclick="window.print()">Print</button> <span style="font-size:12px; color:#475569;">Orientasi sudah diatur Landscape (A4).</span></div>
+  ${body}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { try { win.print(); } catch(e) {} }, 600);
+}
+
+function pengDownloadExcel() {
+  const opt = pengOpsiDariForm();
+  const wb = XLSX.utils.book_new();
+  let sheets = 0;
+  pengKategoriList().forEach(k => {
+    const d = pengHitung(k.prefix, opt);
+    if(d.rows.length === 0) return;
+    const nc = d.cols.length;
+    const head1 = ["No", "Kode", "Nama Barang", "Satuan", "Total Pemakaian Per 2 Bulan (Actual)"];
+    for(let i = 0; i < nc; i++) head1.push("");
+    head1.push("Pemakaian Per Bulan", "Sisa Stok Sekarang", `Minimal Stok (${Math.round(opt.pct * 100)}%/bulan)`, "Permintaan 2 Bulan ke Depan", "Taksiran Harga", "", "Keterangan");
+    const head2 = ["", "", "", ""].concat(d.cols, ["Total", "", "", "", "", "Harga Satuan", "Total Harga", ""]);
+    const aoa = [[`FORM PENGAJUAN PERMINTAAN BARANG - ${d.label.toUpperCase()}`], [`Periode pemakaian: ${pengIdDate(opt.dari)} s/d ${pengIdDate(opt.sampai)} | Department: ${opt.dept || 'Semua'}`], [], head1, head2];
+    d.rows.forEach((r, i) => aoa.push([i + 1, r.kode, r.nama, r.satuan].concat(r.perLine, [r.total, r.perBulan, r.sisa, r.minStok, r.permintaan, r.harga || "", r.totalHarga || "", [r.auto, r.ket].filter(Boolean).join(" - ")])));
+    const lastCol = 4 + nc + 1 + 4 + 2; // indeks kolom Keterangan
+    aoa.push([]);
+    const tot = new Array(lastCol + 1).fill("");
+    tot[lastCol - 4] = "Jumlah item diajukan"; tot[lastCol - 3] = d.itemDiajukan; tot[lastCol - 2] = "TOTAL"; tot[lastCol - 1] = d.grandTotal || "";
+    aoa.push(tot);
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!merges'] = [
+      { s: { r: 3, c: 4 }, e: { r: 3, c: 4 + nc } },
+      { s: { r: 3, c: lastCol - 2 }, e: { r: 3, c: lastCol - 1 } }
+    ];
+    for(let c = 0; c < 4; c++) ws['!merges'].push({ s: { r: 3, c }, e: { r: 4, c } });
+    for(let c = 4 + nc + 1; c <= 4 + nc + 4; c++) ws['!merges'].push({ s: { r: 3, c }, e: { r: 4, c } });
+    ws['!merges'].push({ s: { r: 3, c: lastCol }, e: { r: 4, c: lastCol } });
+    ws['!cols'] = [{wch:5},{wch:13},{wch:34},{wch:9}].concat(d.cols.map(() => ({wch:11})), [{wch:10},{wch:12},{wch:10},{wch:12},{wch:14},{wch:13},{wch:14},{wch:34}]);
+    XLSX.utils.book_append_sheet(wb, ws, d.label.substring(0, 31));
+    sheets++;
+  });
+  if(sheets === 0) return alert("Tidak ada data pemakaian pada periode ini untuk diexport.");
+  XLSX.writeFile(wb, `Pengajuan_Permintaan_${new Date().toISOString().split('T')[0]}.xlsx`);
 }
 
 function downloadReportExcel() {
@@ -2638,10 +3000,11 @@ function downloadReportExcel() {
     "Qty": t.qty,
     "Satuan": t.satuan,
     "Jenis": t.jenis,
-    "Status FPB": t.statusSpb || "DONE"
+    "Status FPB": t.statusSpb || "DONE",
+    "Keterangan": t.keterangan || "-"
   }));
   const ws = XLSX.utils.json_to_sheet(dataExport);
-  ws['!cols'] = [{wch:12},{wch:18},{wch:14},{wch:30},{wch:16},{wch:16},{wch:18},{wch:8},{wch:10},{wch:10},{wch:12}];
+  ws['!cols'] = [{wch:12},{wch:18},{wch:14},{wch:30},{wch:16},{wch:16},{wch:18},{wch:8},{wch:10},{wch:10},{wch:12},{wch:60}];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Log Transaksi");
   XLSX.writeFile(wb, `Log_Transaksi_${new Date().toISOString().split('T')[0]}.xlsx`);
 }
