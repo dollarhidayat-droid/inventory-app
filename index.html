@@ -644,7 +644,7 @@ h2::before{background:#7c5cf5;}
       <div id="pengajuan" class="tab-content">
         <div class="card">
           <h3 style="margin-top:0;">Pengajuan Permintaan Barang (Per 2 Bulan)</h3>
-          <p style="font-size:13px; color:#64748b; margin-top:0;">Pemakaian actual dihitung otomatis dari <strong>Log Transaksi</strong> (barang keluar berstatus DONE) pada periode yang dipilih. Pemakaian per bulan = total / 2, minimal stok = persen x pemakaian per bulan, dan <strong>Permintaan = kebutuhan 2 bulan ke depan + minimal stok - sisa stok sekarang</strong>, dan <strong>hanya muncul untuk barang berstatus Reorder Limit atau Habis</strong> (sisa stok sudah mencapai Min Stok di Master Data).</p>
+          <p style="font-size:13px; color:#64748b; margin-top:0;">Pemakaian actual dihitung otomatis dari <strong>Log Transaksi</strong> (barang keluar berstatus DONE) pada periode yang dipilih. Pemakaian per bulan = total / 2, minimal stok = persen x pemakaian per bulan, dan <strong>Permintaan = kebutuhan 2 bulan ke depan + minimal stok - sisa stok sekarang</strong>, dihitung untuk <strong>semua barang yang berpotensi kurang</strong>, termasuk yang statusnya masih Aman. Selain Produksi, tabel hanya menampilkan barang Habis, Reorder Limit, atau berpotensi shortage.</p>
           <div class="row">
             <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari</label><input type="date" id="pengDari" onchange="renderPengajuan()"></div>
             <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai</label><input type="date" id="pengSampai" onchange="renderPengajuan()"></div>
@@ -653,7 +653,7 @@ h2::before{background:#7c5cf5;}
           </div>
           <div class="row" style="align-items:center;">
             <button class="btn-small" style="background:#64748b" onclick="pengSetDefaultPeriode(true); renderPengajuan()">2 Bulan Terakhir</button>
-            <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:#475569;"><input type="checkbox" id="pengSemua" style="width:auto; margin:0;" onchange="renderPengajuan()"> Tampilkan barang tanpa pemakaian</label>
+            <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:#475569;"><input type="checkbox" id="pengSemua" style="width:auto; margin:0;" onchange="renderPengajuan()"> Tampilkan semua barang (termasuk yang aman)</label>
             <button class="btn-small" style="background:#0284c7" onclick="pengCetak(false)">Cetak Kategori Ini (Landscape)</button>
             <button class="btn-small" style="background:#0f766e" onclick="pengCetak(true)">Cetak Semua Kategori</button>
             <button class="btn-small" style="background:#475569" onclick="pengDownloadExcel()">Download Excel</button>
@@ -2991,7 +2991,9 @@ function downloadStockExcel() {
 //   Pemakaian per bulan              = total 2 bulan / 2
 //   Minimal stok                     = pembulatan ke atas (persen x pemakaian per bulan), default 30%
 //   Permintaan                       = kebutuhan 2 bulan ke depan (= total 2 bulan actual) + minimal stok - sisa stok sekarang
-//                                      HANYA dihitung untuk barang berstatus Reorder Limit / Habis (sisa <= Min Stok master data)
+//                                      dihitung untuk SEMUA status; hasil > 0 berarti stok tidak cukup untuk 2 bulan ke depan
+//   Barang yang ditampilkan          = PROD: ada pemakaian / perlu diajukan. Kategori lain: hanya Habis, Reorder Limit,
+//                                      atau berpotensi shortage (permintaan > 0)
 const PENG_KATEGORI = [
   { prefix: "PROD", label: "Produksi" },
   { prefix: "APD", label: "APD" },
@@ -3090,17 +3092,18 @@ function pengHitung(prefix, opt) {
     const st = hitungSisaStok(m.barcode, m.minStock);
     const sisa = st.sisa;
     const minStok = Math.ceil(perBulan * opt.pct - 1e-9);
-    // Permintaan HANYA muncul untuk barang berstatus Reorder Limit atau Habis (priority 0/1: sisa <= Min Stok di master data)
-    const perluBeli = st.priority <= 1;
-    const permintaan = perluBeli ? Math.max(0, Math.ceil(total + minStok - sisa - 1e-9)) : 0;
-    if(!opt.tampilSemua && total <= 0 && permintaan <= 0) return;
+    // Berlaku untuk semua status: barang "Aman" pun diajukan kalau sisa stok tidak cukup untuk 2 bulan ke depan + minimal stok
+    const permintaan = Math.max(0, Math.ceil(total + minStok - sisa - 1e-9));
+    const kritis = st.priority <= 1; // Habis atau Reorder Limit
+    const tampil = prefix === "PROD" ? (total > 0 || permintaan > 0) : (kritis || permintaan > 0);
+    if(!opt.tampilSemua && !tampil) return;
     const ex = pengExtra[m.barcode] || {};
     const harga = Number(ex.harga) || 0;
     rows.push({
       kode: m.barcode, nama: m.nama, satuan: m.satuan || "",
       perLine: cols.map(c => (c === "Lainnya" && lainnya.length) ? lainnya.reduce((a, k) => a + (u[k] || 0), 0) : (u[c] || 0)), total, perBulan, sisa, minStok, permintaan,
       harga, totalHarga: harga * permintaan, ket: ex.ket || "",
-      auto: sisa < 0 ? "Stok minus (memakai jatah min stok)" : ""
+      auto: sisa < 0 ? "Stok minus (pakai jatah min)" : sisa === 0 ? "Habis" : kritis ? "Reorder Limit" : permintaan > 0 ? "Potensi shortage" : ""
     });
   });
   const kat = pengKategoriList().find(k => k.prefix === prefix) || { label: prefix };
@@ -3137,7 +3140,7 @@ function pengTableHtml(d, mode) {
   </tr><tr>${d.cols.map(c => `<th>${esc(c)}</th>`).join("")}<th>Total</th><th>Harga Satuan</th><th>Total Harga</th></tr></thead><tbody>`;
 
   if(d.rows.length === 0) {
-    h += `<tr><td colspan="${12 + nc}" style="text-align:center; color:#94a3b8;">Tidak ada pemakaian barang pada periode ini.</td></tr>`;
+    h += `<tr><td colspan="${12 + nc}" style="text-align:center; color:#94a3b8;">Tidak ada barang yang perlu diajukan atau dipantau.</td></tr>`;
   }
   d.rows.forEach((r, i) => {
     const hargaCell = edit
@@ -3147,7 +3150,7 @@ function pengTableHtml(d, mode) {
       ? `<input type="text" value="${esc(r.ket).replace(/"/g, '&quot;')}" placeholder="Catatan" style="width:100%; margin:0; padding:6px 8px;" onchange="pengSetExtra('${r.kode}','ket',this.value)">${r.auto ? `<div style="font-size:11px; color:#c2410c; margin-top:3px;">${r.auto}</div>` : ""}`
       : esc([r.auto, r.ket].filter(Boolean).join(" - "));
     h += `<tr>
-      <td>${i + 1}</td><td>${esc(r.kode)}</td><td>${esc(r.nama)}</td><td>${esc(r.satuan)}</td>
+      <td>${i + 1}</td><td style="white-space:nowrap">${esc(r.kode)}</td><td>${esc(r.nama)}</td><td>${esc(r.satuan)}</td>
       ${r.perLine.map(v => `<td class="num">${v ? pengFmt(v) : ""}</td>`).join("")}
       <td class="num"><strong>${pengFmt(r.total)}</strong></td>
       <td class="num">${pengFmt(r.perBulan)}</td>
@@ -3211,12 +3214,12 @@ function pengCetak(semua) {
     if(semua && d.rows.length === 0) return;
     sections.push(d);
   });
-  if(sections.length === 0 || (!semua && sections[0].rows.length === 0)) return alert("Tidak ada data pemakaian pada periode ini untuk dicetak.");
+  if(sections.length === 0 || (!semua && sections[0].rows.length === 0)) return alert("Tidak ada barang yang perlu dicetak pada periode ini.");
 
   const logo = (MEMORY.settings && MEMORY.settings.logoDataUrl) ? `<img src="${MEMORY.settings.logoDataUrl}" style="height:46px;">` : "";
   const tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
   const body = sections.map(d => `
-    <div class="sheet">
+    <div class="sheet" data-prefix="${esc(d.prefix)}">
       <div class="head">
         <div class="logo">${logo}</div>
         <div class="ttl">
@@ -3228,7 +3231,7 @@ function pengCetak(semua) {
           <div>Line: <b>${opt.line ? esc(opt.line) : 'Semua Line'}</b></div>
         </div>
       </div>
-      <div class="per">Periode pemakaian actual: <b>${pengIdDate(opt.dari)}</b> s/d <b>${pengIdDate(opt.sampai)}</b> &nbsp;|&nbsp; Permintaan untuk kebutuhan <b>2 bulan ke depan</b> &nbsp;|&nbsp; Minimal stok: <b>${Math.round(opt.pct * 100)}%</b> dari pemakaian per bulan &nbsp;|&nbsp; Permintaan hanya untuk barang berstatus <b>Reorder Limit / Habis</b></div>
+      <div class="per">Periode pemakaian actual: <b>${pengIdDate(opt.dari)}</b> s/d <b>${pengIdDate(opt.sampai)}</b> &nbsp;|&nbsp; Permintaan untuk kebutuhan <b>2 bulan ke depan</b> &nbsp;|&nbsp; Minimal stok: <b>${Math.round(opt.pct * 100)}%</b> dari pemakaian per bulan &nbsp;|&nbsp; ${d.prefix === "PROD" ? "Termasuk potensi shortage" : "Hanya barang <b>Habis / Reorder Limit / potensi shortage</b>"}</div>
       ${pengTableHtml(d, 'print')}
       ${d.lainnya.length ? `<div class="per">Lainnya = ${esc(d.lainnya.join(', '))}</div>` : ''}
       <div class="sign">
@@ -3247,7 +3250,7 @@ function pengCetak(semua) {
     body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; font-size: 10px; }
     .toolbar { padding: 10px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
     .toolbar button { padding: 8px 18px; font-size: 14px; cursor: pointer; }
-    .sheet { padding: 6px 4px; page-break-after: always; }
+    .sheet { width: 1050px; padding: 2px 4px; page-break-after: always; }
     .sheet:last-child { page-break-after: auto; }
     .head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
     .logo { width: 70px; }
@@ -3264,8 +3267,8 @@ function pengCetak(semua) {
     .num { text-align: right; }
     .req-on { font-weight: bold; background: #fef9c3; }
     .peng-tot td { font-weight: bold; background: #f3f4f6; }
-    .sign { display: flex; justify-content: space-around; margin-top: 14px; page-break-inside: avoid; font-size: 10px; text-align: center; }
-    .sign .box { height: 50px; width: 180px; border-bottom: 1px solid #000; margin: 0 auto; }
+    .sign { display: flex; justify-content: space-around; margin-top: 10px; page-break-inside: avoid; font-size: 10px; text-align: center; }
+    .sign .box { height: 42px; width: 180px; border-bottom: 1px solid #000; margin: 0 auto; }
     .sign .nm { margin-top: 3px; }
     @media print { .toolbar { display: none; } }
   </style></head><body>
@@ -3273,7 +3276,24 @@ function pengCetak(semua) {
   ${body}</body></html>`);
   win.document.close();
   win.focus();
-  setTimeout(() => { try { win.print(); } catch(e) {} }, 600);
+  setTimeout(() => { try { pengPasHalaman(win.document); win.print(); } catch(e) {} }, 600);
+}
+
+// Perkecil lembar cetak supaya muat 1 halaman A4 landscape (termasuk tanda tangan).
+// Produksi dikecilkan lebih jauh bila perlu. Daftar yang daftarnya sangat panjang dibiarkan lanjut ke halaman berikut agar tetap terbaca.
+function pengPasHalaman(doc) {
+  const LEBAR = 1050, TINGGI = 715; // area cetak A4 landscape margin 8mm (px), dengan sedikit cadangan
+  doc.querySelectorAll('.sheet').forEach(el => {
+    el.style.zoom = 1; el.style.width = LEBAR + 'px';
+    let z = 1;
+    // lebar ikut dilebarkan saat diperkecil, jadi diukur ulang beberapa kali
+    for(let i = 0; i < 12 && el.offsetHeight * z > TINGGI; i++) {
+      z = Math.min(z - 0.01, TINGGI / el.offsetHeight);
+      el.style.width = (LEBAR / z) + 'px';
+    }
+    if(z < (el.dataset.prefix === "PROD" ? 0.55 : 0.7)) { el.style.width = LEBAR + 'px'; return; }
+    el.style.zoom = z;
+  });
 }
 
 function pengDownloadExcel() {
@@ -3307,7 +3327,7 @@ function pengDownloadExcel() {
     XLSX.utils.book_append_sheet(wb, ws, d.label.substring(0, 31));
     sheets++;
   });
-  if(sheets === 0) return alert("Tidak ada data pemakaian pada periode ini untuk diexport.");
+  if(sheets === 0) return alert("Tidak ada barang yang perlu diexport pada periode ini.");
   XLSX.writeFile(wb, `Pengajuan_Permintaan_${new Date().toISOString().split('T')[0]}.xlsx`);
 }
 
