@@ -302,7 +302,7 @@ h2::before{background:#7c5cf5;}
 .cr{background:linear-gradient(135deg,#fb5b7b,#e8264f); box-shadow:0 4px 9px rgba(232,38,79,.3);}
 .pg button{border:0; color:#5b4be0; border-radius:14px; box-shadow:0 3px 8px rgba(104,92,190,.2); font-family:inherit;}
 .bt{background:#e4e2f5;}
-.donut{width:150px; height:150px;} .donut>div{width:96px; height:96px; box-shadow:0 4px 12px rgba(104,92,190,.2);} .donut b{font-size:24px; color:#14123a;}
+.donut{width:225px; height:225px; max-width:100%; aspect-ratio:1/1;} .donut>div{width:64%; height:64%; box-shadow:0 4px 12px rgba(104,92,190,.2);} .donut b{font-size:36px; color:#14123a; line-height:1.15;} .donut small{font-size:16px; color:#64748b;}
 @media(max-width:1350px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));} .sc .ic{display:none;}}
 
@@ -3520,6 +3520,7 @@ function pengLocalDate(d) {
   const x = new Date(d); if(isNaN(x.getTime())) return "";
   return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
 }
+function pengIdDateLong(s) { if(!s) return "-"; const p = s.split("-"); return `${Number(p[2])} ${BULAN_INDO[Number(p[1]) - 1]} ${p[0]}`; }
 function pengIdDate(s) { if(!s) return "-"; const p = s.split("-"); return `${p[2]}/${p[1]}/${p[0]}`; }
 function pengFmt(n) { return (Math.round(Number(n || 0) * 10) / 10).toLocaleString('id-ID'); }
 function pengPrefix(barcode) { return String(barcode || "").split("-")[0].toUpperCase(); }
@@ -3766,7 +3767,7 @@ function renderPengajuan() {
 
   const d = pengHitung(pengAktif, opt);
   document.getElementById('pengInfo').innerHTML =
-    `Periode pemakaian: <strong>${pengIdDate(opt.dari)}</strong> s/d <strong>${pengIdDate(opt.sampai)}</strong> &middot; ` +
+    `Periode pemakaian: <strong>${pengIdDateLong(opt.dari)} - ${pengIdDateLong(opt.sampai)}</strong> &middot; ` +
     `Line: <strong>${opt.line ? esc(opt.line) : 'Semua Line'}</strong> &middot; ` +
     (d.lainnya.length ? `Lainnya = <strong>${esc(d.lainnya.join(', '))}</strong> &middot; ` : '') +
     `${d.rows.length} barang ditampilkan, ${d.itemDiajukan} perlu diajukan.`;
@@ -3805,11 +3806,9 @@ function pengCetak(semua) {
         </div>
         <div class="meta">
           <div>Tanggal Cetak: <b>${tglCetak}</b></div>
-          <div>Line: <b>${opt.line ? esc(opt.line) : 'Semua Line'}</b></div>
-          <div>Pajak: <b>${opt.pajak ? 'PPN ' + opt.pajak + '%' : 'Tanpa Pajak'}</b></div>
         </div>
       </div>
-      <div class="per">Periode pemakaian actual: <b>${pengIdDate(opt.dari)}</b> s/d <b>${pengIdDate(opt.sampai)}</b> &nbsp;|&nbsp; Permintaan untuk kebutuhan <b>2 bulan ke depan</b> &nbsp;|&nbsp; Minimal stok: <b>${Math.round(opt.pct * 100)}%</b> dari pemakaian per bulan &nbsp;|&nbsp; ${d.prefix === "PROD" ? "Termasuk potensi shortage" : "Hanya barang <b>Habis / Reorder Limit / potensi shortage</b>"}</div>
+      <div class="per">Periode pemakaian actual: <b>${pengIdDateLong(opt.dari)} - ${pengIdDateLong(opt.sampai)}</b> &nbsp;|&nbsp; Permintaan untuk kebutuhan <b>2 bulan ke depan</b> &nbsp;|&nbsp; Minimal stok: <b>${Math.round(opt.pct * 100)}%</b> dari pemakaian per bulan &nbsp;|&nbsp; ${d.prefix === "PROD" ? "Termasuk potensi shortage" : "Hanya barang <b>Habis / Reorder Limit / potensi shortage</b>"}</div>
       ${pengTableHtml(d, 'print')}
       ${d.lainnya.length ? `<div class="per">Lainnya = ${esc(d.lainnya.join(', '))}</div>` : ''}
       <div class="signwrap">
@@ -3868,7 +3867,7 @@ function pengDownloadExcel() {
     for(let i = 0; i < nc; i++) head1.push("");
     head1.push("Pemakaian Per Bulan", "Sisa Stok Sekarang", `Minimal Stok (${Math.round(opt.pct * 100)}%/bulan)`, "Permintaan 2 Bulan ke Depan", "Taksiran Harga", "", "Keterangan");
     const head2 = ["", "", "", ""].concat(d.cols, ["Total", "", "", "", "", "Harga Satuan", "Total Harga", ""]);
-    const aoa = [[pengJudul(d)], [`Periode : ${pengPeriodeLabel(opt)}  |  Pemakaian: ${pengIdDate(opt.dari)} s/d ${pengIdDate(opt.sampai)} | Line: ${opt.line || 'Semua'}${d.lainnya.length ? ' | Lainnya = ' + d.lainnya.join(', ') : ''}`], [], head1, head2];
+    const aoa = [[pengJudul(d)], [`Periode : ${pengPeriodeLabel(opt)}  |  Pemakaian: ${pengIdDateLong(opt.dari)} - ${pengIdDateLong(opt.sampai)}${opt.line ? ' | Line: ' + opt.line : ''}${d.lainnya.length ? ' | Lainnya = ' + d.lainnya.join(', ') : ''}`], [], head1, head2];
     d.rows.forEach((r, i) => aoa.push([i + 1, r.kode, r.nama, r.satuan].concat(r.perLine, [r.total, r.perBulan, r.sisa, r.minStok, r.permintaan, r.harga || "", r.totalHarga || "", [r.auto, r.ket].filter(Boolean).join(" - ")])));
     const lastCol = 4 + nc + 1 + 4 + 2; // indeks kolom Keterangan
     aoa.push([]);
@@ -3952,28 +3951,29 @@ function lapHitung(prefix, opt) {
 }
 
 function lapTableHtml(d, mode) {
-  const edit = mode === 'screen', pj = d.opt.pajak || 0, L = d.lap;
+  const edit = mode === 'screen', pj = d.opt.pajak || 0, L = d.lap, nc = d.cols.length;
   const R = v => v ? NF(v) : "";
   let h = `<table class="peng-table lap-table"><thead><tr>
     <th rowspan="2">No</th><th rowspan="2">Kode</th><th rowspan="2" style="min-width:160px;">Nama Barang</th>
-    <th rowspan="2">Total<br>Pemakaian</th><th rowspan="2">Sisa<br>Stok</th><th rowspan="2">Minimal<br>Stok</th>
+    <th colspan="${nc + 1}">Total Pemakaian Per 2 Bulan (Actual)</th><th rowspan="2">Sisa<br>Stok</th><th rowspan="2">Minimal<br>Stok</th>
     <th colspan="4">Permintaan (Estimasi)</th><th colspan="3">Pembelian (Actual)</th>
     <th rowspan="2" style="min-width:140px;">Keterangan</th>
-  </tr><tr><th>Jml</th><th>Satuan</th><th>Harga Satuan</th><th>Total Harga</th><th>Jml</th><th>Satuan</th><th>Harga</th></tr></thead><tbody>`;
-  if(d.rows.length === 0) h += `<tr><td colspan="14" style="text-align:center; color:#94a3b8;">Tidak ada barang pada periode ini.</td></tr>`;
+  </tr><tr>${d.cols.map(c => `<th>${esc(c)}</th>`).join("")}<th>Total</th><th>Jml</th><th>Satuan</th><th>Harga Satuan</th><th>Total Harga</th><th>Jml</th><th>Satuan</th><th>Harga</th></tr></thead><tbody>`;
+  if(d.rows.length === 0) h += `<tr><td colspan="${14 + nc}" style="text-align:center; color:#94a3b8;">Tidak ada barang pada periode ini.</td></tr>`;
   d.rows.forEach((r, i) => {
     const jmlCell = edit ? `<input type="number" min="0" value="${r.pembJml}" placeholder="${r.permintaan || 0}" style="width:70px; margin:0; padding:6px 8px;" onchange="lapSet('${r.kode}','jml',this.value)">` : (r.pembJml === "" ? "" : pengFmt(r.pembJml));
     const hargaCell = edit ? `<input type="number" min="0" value="${r.pembHarga}" placeholder="0" style="width:105px; margin:0; padding:6px 8px;" onchange="lapSet('${r.kode}','harga',this.value)">` : (r.pembHarga === "" ? "" : NF(r.pembHarga));
     const ketCell = edit ? `<input type="text" value="${esc(r.lapKet).replace(/"/g, '&quot;')}" placeholder="Catatan" style="width:100%; margin:0; padding:6px 8px;" onchange="lapSet('${r.kode}','ket',this.value)">` : esc(r.lapKet);
     h += `<tr><td>${i + 1}</td><td style="white-space:nowrap">${esc(r.kode)}</td><td>${esc(r.nama)}</td>
-      <td class="num">${R(r.total) ? pengFmt(r.total) : ""}</td><td class="num" style="${r.sisa < 0 ? 'color:#dc2626; font-weight:bold;' : ''}">${pengFmt(r.sisa)}</td><td class="num">${pengFmt(r.minStok)}</td>
+      ${r.perLine.map(v => `<td class="num">${v ? pengFmt(v) : ""}</td>`).join("")}
+      <td class="num"><strong>${pengFmt(r.total)}</strong></td><td class="num" style="${r.sisa < 0 ? 'color:#dc2626; font-weight:bold;' : ''}">${pengFmt(r.sisa)}</td><td class="num">${pengFmt(r.minStok)}</td>
       <td class="num req ${r.permintaan > 0 ? 'req-on' : ''}">${r.permintaan > 0 ? pengFmt(r.permintaan) : ""}</td><td>${r.permintaan > 0 ? esc(r.satuan) : ""}</td>
       <td class="num">${R(r.harga)}</td><td class="num">${R(r.totalHarga)}</td>
       <td class="num">${jmlCell}</td><td>${r.pembJml !== "" || edit ? esc(r.satuan) : ""}</td><td class="num">${hargaCell}</td>
       <td>${ketCell}</td></tr>`;
   });
   const blank = `<td style="border:none; background:#fff;"></td>`;
-  const tot = (lbl, a, b) => `<tr class="peng-tot"><td colspan="8" style="border:none; background:#fff;"></td><td style="text-align:right;">${lbl}</td><td class="num">${NF(a)}</td>${blank}<td style="text-align:right;">${lbl}</td><td class="num">${NF(b)}</td>${blank}</tr>`;
+  const tot = (lbl, a, b) => `<tr class="peng-tot"><td colspan="${8 + nc}" style="border:none; background:#fff;"></td><td style="text-align:right;">${lbl}</td><td class="num">${NF(a)}</td>${blank}<td style="text-align:right;">${lbl}</td><td class="num">${NF(b)}</td>${blank}</tr>`;
   if(pj) h += tot('Total 1', L.tak, L.bel) + tot(`PPN ${pj}%`, L.ppnTak, L.ppnBel) + tot('Total 2', L.tot2Tak, L.tot2Bel);
   else h += tot('Total', L.tak, L.bel);
   return h + `</tbody></table>`;
@@ -4015,9 +4015,10 @@ function lapCetak(semua) {
       <div class="head">
         <div class="logo">${logo}</div>
         <div class="ttl"><div class="jd">${esc(lapJudul(d.prefix))}</div><div class="pr">Periode : ${esc(pengPeriodeLabel(opt))}</div></div>
-        <div class="meta"><div>Tanggal Cetak: <b>${tglCetak}</b></div><div>Pajak: <b>${opt.pajak ? 'PPN ' + opt.pajak + '%' : 'Tanpa Pajak'}</b></div></div>
+        <div class="meta"><div>Tanggal Cetak: <b>${tglCetak}</b></div></div>
       </div>
       ${lapTableHtml(d, 'print')}
+      ${d.lainnya.length ? `<div class="per">Lainnya = ${esc(d.lainnya.join(', '))}</div>` : ''}
       <div class="bottomrow">
         <div>${lapSummaryHtml(d)}</div>
         <div class="signwrap"><table class="signtbl">
@@ -4042,7 +4043,7 @@ function lapCetak(semua) {
 // Gaya Excel Laporan Pembelian: border, header berwarna (Estimasi biru, Actual hijau), kolom isian actual
 // berwarna kuning muda, total tebal, kotak tanda tangan - mengikuti format form FRM-HG-01-02.
 function lapExcelStyle(ws, o) {
-  const NC = 14, thin = { style: 'thin', color: { rgb: '000000' } };
+  const nc = o.nc, C = i => i >= 3 ? i + nc : i, NC = 14 + nc, thin = { style: 'thin', color: { rgb: '000000' } };
   const BD = { top: thin, bottom: thin, left: thin, right: thin };
   const put = (r, c, s) => {
     const addr = XLSX.utils.encode_cell({ r: r - 1, c });
@@ -4057,43 +4058,45 @@ function lapExcelStyle(ws, o) {
   put(2, 0, { font: { italic: true } });
 
   // Header tabel (2 baris)
-  rng(4, 5, 0, 5, Object.assign({ fill: fill('EDEDED') }, headBase));
-  rng(4, 5, 6, 9, Object.assign({ fill: fill('DDEBF7') }, headBase));
-  rng(4, 5, 10, 12, Object.assign({ fill: fill('E2EFDA') }, headBase));
-  rng(4, 5, 13, 13, Object.assign({ fill: fill('EDEDED') }, headBase));
+  rng(4, 5, 0, C(5), Object.assign({ fill: fill('EDEDED') }, headBase));
+  rng(4, 5, C(6), C(9), Object.assign({ fill: fill('DDEBF7') }, headBase));
+  rng(4, 5, C(10), C(12), Object.assign({ fill: fill('E2EFDA') }, headBase));
+  rng(4, 5, C(13), C(13), Object.assign({ fill: fill('EDEDED') }, headBase));
 
   // Baris data
   rng(o.F0, o.last, 0, NC - 1, { border: BD, alignment: { vertical: 'center' } });
-  [0, 7, 11].forEach(c => rng(o.F0, o.last, c, c, { border: BD, alignment: { horizontal: 'center', vertical: 'center' } }));
-  [3, 4, 5, 6, 8, 9, 10, 12].forEach(c => rng(o.F0, o.last, c, c, { border: BD, alignment: { horizontal: 'right', vertical: 'center' } }));
-  [2, 13].forEach(c => rng(o.F0, o.last, c, c, { border: BD, alignment: { horizontal: 'left', vertical: 'center', wrapText: true } }));
-  rng(o.F0, o.last, 10, 12, { fill: fill('FFFDE7') }); // kolom isian pembelian actual
+  [0, C(7), C(11)].forEach(c => rng(o.F0, o.last, c, c, { border: BD, alignment: { horizontal: 'center', vertical: 'center' } }));
+  rng(o.F0, o.last, 3, C(6), { border: BD, alignment: { horizontal: 'right', vertical: 'center' } });
+  [C(8), C(9), C(10), C(12)].forEach(c => rng(o.F0, o.last, c, c, { border: BD, alignment: { horizontal: 'right', vertical: 'center' } }));
+  [2, C(13)].forEach(c => rng(o.F0, o.last, c, c, { border: BD, alignment: { horizontal: 'left', vertical: 'center', wrapText: true } }));
+  rng(o.F0, o.last, C(10), C(12), { fill: fill('FFFDE7') }); // kolom isian pembelian actual
 
   // Format angka uang
-  [8, 9, 12].forEach(c => { for(let r = o.F0; r <= o.fin; r++) { const cell = ws[XLSX.utils.encode_cell({ r: r - 1, c })]; if(cell && cell.t === 'n') cell.z = '#,##0'; } });
+  [C(8), C(9), C(12)].forEach(c => { for(let r = o.F0; r <= o.fin; r++) { const cell = ws[XLSX.utils.encode_cell({ r: r - 1, c })]; if(cell && cell.t === 'n') cell.z = '#,##0'; } });
 
-  // Baris total (Estimasi: kolom I-J, Actual: kolom L-M)
+  // Baris total (Estimasi & Actual)
   for(let r = o.t1; r <= o.fin; r++) {
-    [[8, 9], [11, 12]].forEach(p => {
+    [[C(8), C(9)], [C(11), C(12)]].forEach(p => {
       put(r, p[0], { font: { bold: true }, alignment: { horizontal: 'right' }, border: BD, fill: fill('F2F2F2') });
       put(r, p[1], { font: { bold: true }, alignment: { horizontal: 'right' }, border: BD, fill: fill('F2F2F2') });
     });
   }
 
-  // Ringkasan: Total Belanja / Uang Yang Diterima / Kurang-Lebih
+  // Ringkasan: Total Belanja / Uang Yang Diterima / Kurang-Lebih (nilai digabung di kolom line + total)
   const RP = '"Rp" #,##0;[Red]-"Rp" #,##0';
   for(let k = 0; k < 3; k++) {
     put(o.s1 + k, 2, { font: { bold: true }, border: BD });
-    put(o.s1 + k, 3, { font: { bold: true }, alignment: { horizontal: 'right' }, border: BD });
+    rng(o.s1 + k, o.s1 + k, 3, C(3), { font: { bold: true }, alignment: { horizontal: 'right' }, border: BD });
     const cell = ws[XLSX.utils.encode_cell({ r: o.s1 + k - 1, c: 3 })]; if(cell) cell.z = RP;
   }
 
-  // Kotak tanda tangan: Dibuat oleh (J:L) | Diperiksa oleh (M) | Diketahui oleh (N)
+  // Kotak tanda tangan: Dibuat oleh | Diperiksa oleh | Diketahui oleh
   ws['!merges'] = ws['!merges'] || [];
-  for(let k = 0; k < 6; k++) ws['!merges'].push({ s: { r: o.s1 - 1 + k, c: 9 }, e: { r: o.s1 - 1 + k, c: 11 } });
-  rng(o.s1, o.s1, 9, 13, Object.assign({ fill: fill('EDEDED') }, headBase));
-  rng(o.s1 + 1, o.s1 + 3, 9, 13, { border: BD });
-  rng(o.s1 + 4, o.s1 + 5, 9, 13, { border: BD, font: { sz: 9 } });
+  for(let k = 0; k < 6; k++) ws['!merges'].push({ s: { r: o.s1 - 1 + k, c: C(9) }, e: { r: o.s1 - 1 + k, c: C(11) } });
+  if(nc > 0) for(let k = 0; k < 3; k++) ws['!merges'].push({ s: { r: o.s1 - 1 + k, c: 3 }, e: { r: o.s1 - 1 + k, c: C(3) } });
+  rng(o.s1, o.s1, C(9), C(13), Object.assign({ fill: fill('EDEDED') }, headBase));
+  rng(o.s1 + 1, o.s1 + 3, C(9), C(13), { border: BD });
+  rng(o.s1 + 4, o.s1 + 5, C(9), C(13), { border: BD, font: { sz: 9 } });
 
   // Footer dokumen
   rng(o.fr, o.fr, 0, NC - 1, { border: { top: thin }, font: { sz: 8 } });
@@ -4106,47 +4109,48 @@ function lapExcelStyle(ws, o) {
 
 // Excel: kolom Pembelian (Actual) bisa diisi di Excel; Total, PPN, Total Belanja & Kurang/Lebih memakai rumus otomatis.
 function lapExcelSheet(d, opt, idx, nSheet) {
+  const nc = d.cols.length, C = i => i >= 3 ? i + nc : i, NC = 14 + nc, col = i => XLSX.utils.encode_col(C(i));
   const n = d.rows.length, pj = opt.pajak || 0, F0 = 6, last = F0 + n - 1;
+  const blanks = k => new Array(k).fill("");
   const aoa = [
-    [lapJudul(d.prefix)], [`Periode : ${pengPeriodeLabel(opt)}`], [],
-    ["No", "Kode", "Nama Barang", "Total Pemakaian", "Sisa Stok", "Minimal Stok", "Permintaan (Estimasi)", "", "", "", "Pembelian (Actual)", "", "", "Keterangan"],
-    ["", "", "", "", "", "", "Jml", "Satuan", "Harga Satuan", "Total Harga", "Jml", "Satuan", "Harga", ""]
+    [lapJudul(d.prefix)], [`Periode : ${pengPeriodeLabel(opt)}${d.lainnya.length ? '  |  Lainnya = ' + d.lainnya.join(', ') : ''}`], [],
+    ["No", "Kode", "Nama Barang", "Total Pemakaian Per 2 Bulan (Actual)"].concat(blanks(nc), ["Sisa Stok", "Minimal Stok", "Permintaan (Estimasi)", "", "", "", "Pembelian (Actual)", "", "", "Keterangan"]),
+    ["", "", ""].concat(d.cols, ["Total", "", "", "Jml", "Satuan", "Harga Satuan", "Total Harga", "Jml", "Satuan", "Harga", ""])
   ];
-  d.rows.forEach((r, i) => aoa.push([
-    i + 1, r.kode, r.nama, r.total || null, r.sisa, r.minStok,
+  d.rows.forEach((r, i) => aoa.push([i + 1, r.kode, r.nama].concat(r.perLine.map(v => v || null), [
+    r.total || null, r.sisa, r.minStok,
     r.permintaan > 0 ? r.permintaan : null, r.permintaan > 0 ? r.satuan : null, r.harga || null, null,
     r.pembJml === "" ? null : r.pembJml, r.satuan, r.pembHarga === "" ? null : r.pembHarga, r.lapKet || null
-  ]));
+  ])));
   const t1 = last + 1, ppn = t1 + 1, t2 = t1 + 2, fin = pj ? t2 : t1, s1 = fin + 2;
-  const pad = () => new Array(14).fill(null);
-  const rowsTot = [];
+  const pad = () => new Array(NC).fill(null);
   const mk = (r, c, v) => { while(aoa.length < r) aoa.push(pad()); if(!aoa[r - 1]) aoa[r - 1] = pad(); aoa[r - 1][c] = v; };
-  mk(t1, 8, pj ? "Total 1" : "Total"); mk(t1, 11, pj ? "Total 1" : "Total");
-  if(pj) { mk(ppn, 8, `PPN ${pj}%`); mk(ppn, 11, `PPN ${pj}%`); mk(t2, 8, "Total 2"); mk(t2, 11, "Total 2"); }
+  mk(t1, C(8), pj ? "Total 1" : "Total"); mk(t1, C(11), pj ? "Total 1" : "Total");
+  if(pj) { mk(ppn, C(8), `PPN ${pj}%`); mk(ppn, C(11), `PPN ${pj}%`); mk(t2, C(8), "Total 2"); mk(t2, C(11), "Total 2"); }
   mk(s1, 2, "Total Belanja"); mk(s1 + 1, 2, "Uang Yang Diterima"); mk(s1 + 2, 2, "Kurang/Lebih");
-  mk(s1, 9, "Dibuat oleh,"); mk(s1, 12, "Diperiksa oleh,"); mk(s1, 13, "Diketahui oleh,");
-  mk(s1 + 4, 9, `Nama : ${currentActiveName || ''}`); mk(s1 + 4, 12, "Nama :"); mk(s1 + 4, 13, "Nama :");
-  mk(s1 + 5, 9, `Tgl : ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`); mk(s1 + 5, 12, "Tgl :"); mk(s1 + 5, 13, "Tgl :");
+  mk(s1, C(9), "Dibuat oleh,"); mk(s1, C(12), "Diperiksa oleh,"); mk(s1, C(13), "Diketahui oleh,");
+  mk(s1 + 4, C(9), `Nama : ${currentActiveName || ''}`); mk(s1 + 4, C(12), "Nama :"); mk(s1 + 4, C(13), "Nama :");
+  mk(s1 + 5, C(9), `Tgl : ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`); mk(s1 + 5, C(12), "Tgl :"); mk(s1 + 5, C(13), "Tgl :");
   const fr = s1 + 7;
-  mk(fr, 0, `No. Dokumen : ${PENG_DOK.nomor}`); mk(fr, 2, `Revisi : ${PENG_DOK.revisi}`); mk(fr, 9, `Tanggal terbit : ${PENG_DOK.terbit}`); mk(fr, 13, `Halaman : ${idx + 1} dari ${nSheet}`);
+  mk(fr, 0, `No. Dokumen : ${PENG_DOK.nomor}`); mk(fr, 2, `Revisi : ${PENG_DOK.revisi}`); mk(fr, C(9), `Tanggal terbit : ${PENG_DOK.terbit}`); mk(fr, C(13), `Halaman : ${idx + 1} dari ${nSheet}`);
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   const F = (r, c, f, v) => { ws[XLSX.utils.encode_cell({ r: r - 1, c })] = { t: 'n', f, v, z: '#,##0' }; };
-  const L = d.lap;
-  d.rows.forEach((r, i) => F(F0 + i, 9, `G${F0 + i}*I${F0 + i}`, r.totalHarga));
-  F(t1, 9, `SUM(J${F0}:J${last})`, L.tak); F(t1, 12, `SUM(M${F0}:M${last})`, L.bel);
+  const L = d.lap, cJml = col(6), cHs = col(8), cTh = col(9), cHa = col(12);
+  d.rows.forEach((r, i) => F(F0 + i, C(9), `${cJml}${F0 + i}*${cHs}${F0 + i}`, r.totalHarga));
+  F(t1, C(9), `SUM(${cTh}${F0}:${cTh}${last})`, L.tak); F(t1, C(12), `SUM(${cHa}${F0}:${cHa}${last})`, L.bel);
   if(pj) {
-    F(ppn, 9, `ROUND(J${t1}*${pj}/100,0)`, L.ppnTak); F(ppn, 12, `ROUND(M${t1}*${pj}/100,0)`, L.ppnBel);
-    F(t2, 9, `J${t1}+J${ppn}`, L.tot2Tak); F(t2, 12, `M${t1}+M${ppn}`, L.tot2Bel);
+    F(ppn, C(9), `ROUND(${cTh}${t1}*${pj}/100,0)`, L.ppnTak); F(ppn, C(12), `ROUND(${cHa}${t1}*${pj}/100,0)`, L.ppnBel);
+    F(t2, C(9), `${cTh}${t1}+${cTh}${ppn}`, L.tot2Tak); F(t2, C(12), `${cHa}${t1}+${cHa}${ppn}`, L.tot2Bel);
   }
-  F(s1, 3, `M${fin}`, L.belanja); F(s1 + 1, 3, `J${fin}`, L.diterima); F(s1 + 2, 3, `D${s1 + 1}-D${s1}`, L.selisih);
-  for(let r = F0; r <= last; r++) [8, 12].forEach(c => { const cell = ws[XLSX.utils.encode_cell({ r: r - 1, c })]; if(cell && cell.t === 'n') cell.z = '#,##0'; });
-  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: fr - 1, c: 13 } });
+  F(s1, 3, `${cHa}${fin}`, L.belanja); F(s1 + 1, 3, `${cTh}${fin}`, L.diterima); F(s1 + 2, 3, `D${s1 + 1}-D${s1}`, L.selisih);
+  for(let r = F0; r <= last; r++) [C(8), C(12)].forEach(c => { const cell = ws[XLSX.utils.encode_cell({ r: r - 1, c })]; if(cell && cell.t === 'n') cell.z = '#,##0'; });
+  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: fr - 1, c: NC - 1 } });
   const mg = (r1, c1, r2, c2) => ({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
-  ws['!merges'] = [mg(3, 6, 3, 9), mg(3, 10, 3, 12)];
-  [0, 1, 2, 3, 4, 5, 13].forEach(c => ws['!merges'].push(mg(3, c, 4, c)));
-  ws['!cols'] = [{wch:5},{wch:13},{wch:34},{wch:16},{wch:10},{wch:11},{wch:8},{wch:9},{wch:13},{wch:15},{wch:8},{wch:9},{wch:15},{wch:30}];
-  lapExcelStyle(ws, { F0, last, t1, ppn, t2, fin, s1, fr, pj });
+  ws['!merges'] = [mg(3, 3, 3, C(3)), mg(3, C(6), 3, C(9)), mg(3, C(10), 3, C(12))];
+  [0, 1, 2, C(4), C(5), C(13)].forEach(c => ws['!merges'].push(mg(3, c, 4, c)));
+  ws['!cols'] = [{wch:5},{wch:13},{wch:34}].concat(d.cols.map(() => ({wch:11})), [{wch:12},{wch:10},{wch:11},{wch:8},{wch:9},{wch:13},{wch:15},{wch:8},{wch:9},{wch:15},{wch:30}]);
+  lapExcelStyle(ws, { F0, last, t1, ppn, t2, fin, s1, fr, pj, nc });
   return ws;
 }
 
