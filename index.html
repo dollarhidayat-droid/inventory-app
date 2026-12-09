@@ -189,7 +189,7 @@ tr:nth-child(even) { background-color: #fcfdfe; }
 @media(max-width:700px){.dg>.card{grid-column:span 12}}
 
 /* ===== SIDEBAR BIRU (ukuran mengikuti desain; ikut mengecil di layar pendek) ===== */
-:root{--bg:#eceafb; --u:clamp(.43px, calc((100vh - 16px) / 1510), .59px); --sbw:calc(calc(492 * var(--u)) + 20px);}
+:root{--bg:#eceafb; --u:clamp(.36px, min(calc((100vh - 16px) / 1510), calc(100vw / 3600)), .52px); --sbw:calc(calc(492 * var(--u)) + 20px);}
 body{background:var(--bg);}
 .sidebar,.topbar,#dashboard{font-family:'Poppins','Segoe UI',sans-serif;}
 .sidebar{font-family:'Nunito','Segoe UI',sans-serif; width:calc(492 * var(--u)); top:8px; left:10px; bottom:8px; padding:0 0 calc(83 * var(--u)); overflow:hidden; color:#fff;
@@ -2004,18 +2004,41 @@ function renderDashList(k) {
 }
 
 function renderDashMove() {
-  const n = dashRange, size = n <= 30 ? 1 : (n === 90 ? 7 : 30), cnt = Math.ceil(n / size);
+  const n = dashRange;
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const fmtD = d => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  let cnt, labels = [], tips = [], idxOf, filled;
+  if (n === 365) {
+    // 1 Tahun: Januari - Desember tahun berjalan (per bulan)
+    const yr = t0.getFullYear();
+    cnt = 12; filled = t0.getMonth() + 1;
+    labels = BLN.slice(); tips = BLN.map(b => b + ' ' + yr);
+    idxOf = d => d.getFullYear() === yr ? d.getMonth() : -1;
+  } else if (n === 90) {
+    // 3 Bulan: Minggu 1 - Minggu 12 (per minggu, minggu 12 = minggu ini)
+    cnt = 12; filled = 12;
+    for (let i = 0; i < cnt; i++) {
+      const e = new Date(t0); e.setDate(e.getDate() - (cnt - 1 - i) * 7);
+      const s = new Date(e); s.setDate(s.getDate() - 6);
+      labels.push('Mgg ' + (i + 1)); tips.push('Minggu ' + (i + 1) + ' (' + fmtD(s) + ' - ' + fmtD(e) + ')');
+    }
+    idxOf = d => { const ago = Math.round((t0 - d) / 864e5); return (ago < 0 || ago >= 84) ? -1 : cnt - 1 - Math.floor(ago / 7); };
+  } else {
+    // 7 Hari / 30 Hari: per hari
+    cnt = n; filled = n;
+    for (let i = 0; i < cnt; i++) { const d = new Date(t0); d.setDate(d.getDate() - (cnt - 1 - i)); labels.push(fmtD(d)); tips.push(fmtD(d)); }
+    idxOf = d => { const ago = Math.round((t0 - d) / 864e5); return (ago < 0 || ago >= n) ? -1 : cnt - 1 - ago; };
+  }
   const mi = Array(cnt).fill(0), ke = Array(cnt).fill(0);
   (MEMORY.transaksi || []).forEach(t => {
     if (!t.tanggal) return;
-    const d = new Date(t.tanggal); d.setHours(0, 0, 0, 0);
-    const ago = Math.round((t0 - d) / 864e5);
-    if (ago < 0 || ago >= n) return;
-    const i = cnt - 1 - Math.floor(ago / size);
+    const d = new Date(t.tanggal); if (isNaN(d)) return; d.setHours(0, 0, 0, 0);
+    const i = idxOf(d); if (i < 0 || i >= cnt) return;
     if (t.jenis === 'Masuk') mi[i] += Number(t.qty || 0); else if (t.jenis === 'Keluar') ke[i] += Number(t.qty || 0);
   });
-  const W = 600, H = 240, L = 46, R = 16, B = 30, T = 12, max = Math.max(1, ...mi, ...ke);
+  const miP = mi.slice(0, filled), keP = ke.slice(0, filled); // bulan yang belum terjadi tidak digambar
+  const W = 600, H = 240, L = 46, R = 16, B = 30, T = 12, max = Math.max(1, ...miP, ...keP);
   const stepY = Math.pow(10, Math.floor(Math.log10(max / 4 || 1))) * ([1, 2, 2.5, 5, 10].find(f => f * Math.pow(10, Math.floor(Math.log10(max / 4 || 1))) >= max / 4) || 10);
   const nice = stepY * 4;
   const X = i => L + (cnt > 1 ? i * (W - L - R) / (cnt - 1) : 0), Y = v => T + (H - T - B) * (1 - v / nice);
@@ -2031,15 +2054,15 @@ function renderDashMove() {
   };
   let g = '';
   for (let k = 0; k <= 4; k++) { const v = stepY * k; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8eef7"/><text x="${L - 10}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#64748b">${NF(Math.round(v))}</text>`; }
-  const skip = Math.ceil(cnt / 8); let lb = '';
+  const skip = cnt > 14 ? Math.ceil(cnt / 8) : 1; let lb = '';
   for (let i = 0; i < cnt; i++) {
     if (cnt <= 14) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${Y(0)}" stroke="#eef2f8"/>`;
-    if (i % skip === 0) { const d = new Date(t0); d.setDate(d.getDate() - (cnt - 1 - i) * size); lb += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#475569">${d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</text>`; }
+    if (i % skip === 0) lb += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="${cnt === 12 ? 11 : 12}" fill="#475569">${labels[i]}</text>`;
   }
   const defs = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}" stop-opacity=".55"/><stop offset="100%" stop-color="${c}" stop-opacity=".02"/></linearGradient>`;
-  const area = (a, id) => `<path d="${smooth(a)} L${X(cnt - 1)},${Y(0)} L${X(0)},${Y(0)} Z" fill="url(#${id})" class="lc-area"/>`;
-  const line = (a, c) => `<path d="${smooth(a)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" class="lc-line" pathLength="1"/>` + a.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" class="lc-dot" fill="#fff" stroke="${c}" stroke-width="2.5"><title>${NF(v)}</title></circle>`).join('');
-  document.getElementById('dMove').innerHTML = `<div class="lg"><i style="background:#7c5cf5"></i>Stok Masuk<i style="background:#fbbf24"></i>Stok Keluar</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px"><defs>${defs('gmi', '#7c5cf5')}${defs('gke', '#fbbf24')}</defs>${g}${lb}${area(ke, 'gke')}${area(mi, 'gmi')}${line(mi, '#7c5cf5')}${line(ke, '#fbbf24')}</svg>`;
+  const area = (a, id) => `<path d="${smooth(a)} L${X(a.length - 1)},${Y(0)} L${X(0)},${Y(0)} Z" fill="url(#${id})" class="lc-area"/>`;
+  const line = (a, c) => `<path d="${smooth(a)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" class="lc-line" pathLength="1"/>` + a.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" class="lc-dot" fill="#fff" stroke="${c}" stroke-width="2.5"><title>${tips[i]}: ${NF(v)}</title></circle>`).join('');
+  document.getElementById('dMove').innerHTML = `<div class="lg"><i style="background:#7c5cf5"></i>Stok Masuk<i style="background:#fbbf24"></i>Stok Keluar</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px"><defs>${defs('gmi', '#7c5cf5')}${defs('gke', '#fbbf24')}</defs>${g}${lb}${area(keP, 'gke')}${area(miP, 'gmi')}${line(miP, '#7c5cf5')}${line(keP, '#fbbf24')}</svg>`;
 }
 
 function doLogin(){
