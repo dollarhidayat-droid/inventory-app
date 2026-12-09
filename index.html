@@ -3860,5 +3860,34 @@ function startScanner() {
   }).catch(function(e) { console.error(e); });
 }
 </script>
+<!-- ===== SKALA OTOMATIS: proporsi tampilan sama di semua monitor ===== -->
+<style>
+:root{--z:1}
+@media print{html{zoom:1 !important;}}
+@media (min-width:901px){
+  :root{--u:clamp(.43px, calc((100vh / var(--z) - 16px) / 1510), .59px);}
+  .app-shell{min-height:calc(100vh / var(--z));}
+  .modal-content{max-height:calc(85vh / var(--z));}
+  html.skala .stats{grid-template-columns:repeat(6,minmax(0,1fr));}
+  html.skala .sc .ic{display:flex;}
+}
+</style>
+<script>
+(function(){
+  const LEBAR_ACUAN = 2400; // lebar tampilan standar (gambar kiri). Perkecil angkanya, mis. 2100, agar huruf lebih besar
+  const SKALA_MIN = 0.6;    // batas terkecil supaya huruf masih terbaca
+  function aturSkala(){
+    const w = window.innerWidth;
+    const z = w > 900 ? Math.min(1, Math.max(SKALA_MIN, w / LEBAR_ACUAN)) : 1; // HP/tablet tidak diubah
+    const root = document.documentElement;
+    root.style.setProperty('--z', z);
+    root.style.zoom = z;
+    root.classList.toggle('skala', z < 1);
+    if (typeof navPlacePill === 'function') setTimeout(navPlacePill, 60);
+  }
+  window.addEventListener('resize', aturSkala);
+  aturSkala();
+})();
+</script>
 </body>
 </html>
