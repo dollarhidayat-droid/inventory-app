@@ -432,6 +432,11 @@ h2::before{background:#7c5cf5;}
       <button class="nav-btn" data-tab="stok" onclick="switchTab('stok', this)">Sisa Stok</button>
       <button class="nav-btn" data-tab="laporan" onclick="switchTab('laporan', this)">Log Transaksi</button>
       <button class="nav-btn" data-tab="pengajuan" onclick="switchTab('pengajuan', this)">Pengajuan Permintaan</button>
+      <button class="nav-btn nav-group" data-tab="lapgroup" onclick="toggleLapMenu()">Laporan Pembelian</button>
+      <button class="nav-btn nav-sub" data-tab="lappembelian" data-kat="PROD" onclick="switchTab('lappembelian', this)">Produksi</button>
+      <button class="nav-btn nav-sub" data-tab="lappembelian" data-kat="APD" onclick="switchTab('lappembelian', this)">APD</button>
+      <button class="nav-btn nav-sub" data-tab="lappembelian" data-kat="LAB" onclick="switchTab('lappembelian', this)">Laboratorium</button>
+      <button class="nav-btn nav-sub" data-tab="lappembelian" data-kat="DAPUR" onclick="switchTab('lappembelian', this)">Dapur</button>
       <div class="nav-section-label admin-only">Admin</div>
       <button class="nav-btn admin-only" data-tab="master" onclick="switchTab('master', this)">Master Data</button>
       <button class="nav-btn admin-only" data-tab="akun" onclick="switchTab('akun', this)">Account Management</button>
@@ -708,6 +713,7 @@ h2::before{background:#7c5cf5;}
             <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai</label><input type="date" id="pengSampai" onchange="renderPengajuan()"></div>
             <div style="flex:1; min-width:180px;"><label style="font-size:12px; color:#475569;">Line</label><select id="pengLine" onchange="renderPengajuan()"><option value="">-- Semua Line --</option></select></div>
             <div style="flex:0 0 150px;"><label style="font-size:12px; color:#475569;">Minimal Stok (%)</label><input type="number" id="pengPersen" value="30" min="0" max="100" onchange="renderPengajuan()"></div>
+            <div style="flex:0 0 160px;"><label style="font-size:12px; color:#475569;">Pajak (PPN)</label><select id="pengPajak" onchange="pajakPilihUser(this.value); renderPengajuan()"></select></div>
           </div>
           <div class="row" style="align-items:center;">
             <button class="btn-small" style="background:#64748b" onclick="pengSetDefaultPeriode(true); renderPengajuan()">2 Bulan Terakhir</button>
@@ -720,6 +726,28 @@ h2::before{background:#7c5cf5;}
           <div id="pengInfo" style="font-size:12px; color:#64748b; margin-top:10px;"></div>
           <div style="overflow-x:auto; margin-top:6px;"><div id="pengTableWrap"></div></div>
           <p style="font-size:12px; color:#94a3b8; margin-top:10px;">Harga Satuan dan Keterangan bisa diisi langsung di tabel (tersimpan di browser ini) dan ikut tercetak. Barang dengan sisa stok minus otomatis diberi catatan pemakaian jatah min stok.</p>
+        </div>
+      </div>
+
+      <!-- ================= LAPORAN PEMBELIAN KEBUTUHAN RUTIN ================= -->
+      <div id="lappembelian" class="tab-content">
+        <div class="card">
+          <h3 id="lapJudul" style="margin-top:0;">Form Laporan Pembelian Kebutuhan Rutin</h3>
+          <p style="font-size:13px; color:#64748b; margin-top:0;">Daftar barang dan <strong>estimasi</strong> diambil dari <strong>Pengajuan Permintaan</strong> (harga satuan diisi di sana). Isi <strong>Jml</strong> dan <strong>Harga</strong> pembelian <strong>actual</strong> langsung di tabel, atau download Excel lalu isi di Excel (Total, PPN, Total Belanja, dan Kurang/Lebih terhitung otomatis). Isian di tabel tersimpan di browser ini per periode.</p>
+          <div class="row">
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari</label><input type="date" id="lapDari" onchange="lapUbahPeriode()"></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai</label><input type="date" id="lapSampai" onchange="lapUbahPeriode()"></div>
+            <div style="flex:0 0 160px;"><label style="font-size:12px; color:#475569;">Pajak (PPN)</label><select id="lapPajak" onchange="pajakPilihUser(this.value); renderLapBeli()"></select></div>
+          </div>
+          <div class="row" style="align-items:center;">
+            <button class="btn-small" style="background:#0284c7" onclick="lapCetak(false)">Cetak Kategori Ini (Landscape)</button>
+            <button class="btn-small" style="background:#0f766e" onclick="lapCetak(true)">Cetak Semua Kategori</button>
+            <button class="btn-small" style="background:#475569" onclick="lapExcel(false)">Download Excel (Kategori Ini)</button>
+            <button class="btn-small" style="background:#64748b" onclick="lapExcel(true)">Download Excel (Semua Kategori)</button>
+          </div>
+          <div id="lapInfo" style="font-size:12px; color:#64748b; margin-top:10px;"></div>
+          <div style="overflow-x:auto; margin-top:6px;"><div id="lapTableWrap"></div></div>
+          <div id="lapSumWrap" style="margin-top:14px;"></div>
         </div>
       </div>
 
@@ -749,6 +777,17 @@ h2::before{background:#7c5cf5;}
 
       <!-- ================= ACCOUNT MANAGEMENT (Admin Only) ================= -->
       <div id="akun" class="tab-content admin-only">
+        <div class="card">
+          <h3>Pengaturan Pajak (PPN)</h3>
+          <p style="font-size:13px; color:#64748b; margin-top:-8px;">Daftar tarif pajak yang muncul sebagai pilihan di menu <b>Pengajuan Permintaan</b>. Isi angka persen dipisah koma (contoh: <b>11, 12</b>). Tarif bawaan menjadi pilihan awal saat halaman dibuka. Pilihan "Tanpa Pajak" selalu tersedia.</p>
+          <div class="row" style="align-items:flex-end;">
+            <div style="flex:1; min-width:220px;"><label>Daftar Tarif Pajak (%)</label><input type="text" id="pajakRatesInput" placeholder="11, 12"></div>
+            <div style="flex:0 0 160px;"><label>Tarif Bawaan</label><select id="pajakDefaultSelect"></select></div>
+            <div style="display:flex; gap:8px;"><button class="btn-success" onclick="pajakSimpanAdmin()">Simpan Pajak</button></div>
+          </div>
+          <div id="pajakAdminInfo" style="font-size:12px; color:#64748b; margin-top:8px;"></div>
+        </div>
+
         <div class="card">
           <h3>Logo Perusahaan</h3>
           <p style="font-size:13px; color:#64748b; margin-top:-8px;">Logo akan tampil di sebelah kiri tulisan "PT Argapura" (setelah login) dan di halaman login. Logo disimpan di Google Drive & sheet "settings", jadi akan tampil SAMA untuk semua user/device. Ukuran file maksimal 1MB.</p>
@@ -1580,7 +1619,8 @@ const TAB_TITLES = {
   laporan: "Log Transaksi",
   pengajuan: "Pengajuan Permintaan Barang (Per 2 Bulan)",
   master: "Master Data",
-  akun: "Account Management"
+  akun: "Account Management",
+  lappembelian: "Form Laporan Pembelian Kebutuhan Rutin"
 };
 
 function switchTabInstant(id, btnEl) {
@@ -1598,9 +1638,17 @@ function switchTabInstant(id, btnEl) {
     if (fallbackBtn) fallbackBtn.classList.add("active");
   }
 
+  if (id === "lappembelian") {
+    const kb = btnEl && btnEl.dataset && btnEl.dataset.kat;
+    if (kb) lapAktif = kb;
+    document.body.classList.add('lap-open');
+    document.querySelectorAll('.nav-btn.nav-sub').forEach(b => b.classList.toggle('active', b.dataset.kat === lapAktif));
+  }
   const titleEl = document.getElementById("topbarTitle");
-  if (titleEl) titleEl.innerText = TAB_TITLES[id] || "";
+  if (titleEl) titleEl.innerText = id === "lappembelian" ? lapJudul(lapAktif) : (TAB_TITLES[id] || "");
+  if (id === "lappembelian" && typeof renderLapBeli === "function") renderLapBeli();
   if (id === "pengajuan" && typeof renderPengajuan === "function") renderPengajuan();
+  if (id === "akun" && typeof pajakRenderAdmin === "function") pajakRenderAdmin();
   const ft = document.getElementById("filterToggle");
   if (ft) ft.style.display = id === "dashboard" ? "" : "none";
   navPlacePill(true);
@@ -1621,6 +1669,7 @@ const NAV_ICONS = {
   laporan: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
   pengajuan: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
   master: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+  lapgroup: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
   akun: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
 };
 let navWalkToken = 0, navPos = null;
@@ -1640,6 +1689,12 @@ function initSidebarFx() {
   nav.addEventListener('scroll', () => navPlacePill(), { passive: true });
   setTimeout(navPlacePill, 150);
 }
+function toggleLapMenu() {
+  const open = document.body.classList.toggle('lap-open');
+  try { localStorage.setItem('lapMenuOpen', open ? '1' : ''); } catch(e) {}
+  setTimeout(navPlacePill, 60);
+}
+try { if(localStorage.getItem('lapMenuOpen')) document.body.classList.add('lap-open'); } catch(e) {}
 function toggleSidebar() {
   const mini = document.body.classList.toggle('sb-mini');
   try { localStorage.setItem('sidebarMini', mini ? '1' : ''); } catch(e) {}
@@ -2897,14 +2952,21 @@ function simpanBarangMasuk() {
     method: "POST",
     body: JSON.stringify({ kode, qty, pic: currentActiveName })
   })
-  .then(() => {
-    showDoneMessage("Stok masuk berhasil direkam! Sisa stok & log transaksi sudah diperbarui.");
-    document.getElementById("kodeMasuk").value = "";
-    document.getElementById("namaMasuk").value = "";
-    document.getElementById("qtyMasuk").value = "1";
-    document.getElementById("infoStokMasukBox").style.display = "none";
-    fetchDatabaseAll();
-  });
+  .then(res => res.json())
+  .then(resObj => {
+    if(resObj.status === "SUCCESS") {
+      showDoneMessage("Stok masuk berhasil direkam! Sisa stok & log transaksi sudah diperbarui.");
+      document.getElementById("kodeMasuk").value = "";
+      document.getElementById("namaMasuk").value = "";
+      document.getElementById("qtyMasuk").value = "1";
+      document.getElementById("infoStokMasukBox").style.display = "none";
+      fetchDatabaseAll();
+    } else {
+      showLoading(false);
+      alert("Gagal menyimpan barang masuk: " + resObj.message);
+    }
+  })
+  .catch(err => { showLoading(false); alert("Error Jaringan: " + err); });
 }
 
 function renderBudgetControl() {
@@ -3125,7 +3187,12 @@ function tambahMaster() {
     method: "POST",
     body: JSON.stringify({ barcode, nama, satuan, minStock, kategori })
   })
-  .then(() => { resetFormMaster(); fetchDatabaseAll(); });
+  .then(res => res.json())
+  .then(resObj => {
+    if(resObj.status === "SUCCESS") { resetFormMaster(); fetchDatabaseAll(); }
+    else { showLoading(false); alert("Gagal menyimpan Master Data: " + resObj.message); }
+  })
+  .catch(err => { showLoading(false); alert("Error Jaringan: " + err); });
 }
 
 function resetFormMaster() {
@@ -3157,8 +3224,12 @@ function prosesUploadStokAktual() {
         alert("Sinkronisasi Berhasil! Sisa stok telah diperbarui sesuai data aktual.");
         fileInput.value = "";
         fetchDatabaseAll();
+      } else {
+        alert("Gagal menimpa stok aktual: " + resObj.message);
       }
-    });
+    })
+    .catch(err => alert("Error Jaringan: " + err))
+    .finally(() => showLoading(false));
   };
   reader.readAsArrayBuffer(file);
 }
@@ -3337,6 +3408,72 @@ function downloadStockExcel() {
 //                                      dihitung untuk SEMUA status; hasil > 0 berarti stok tidak cukup untuk 2 bulan ke depan
 //   Barang yang ditampilkan          = PROD: ada pemakaian / perlu diajukan. Kategori lain: hanya Habis, Reorder Limit,
 //                                      atau berpotensi shortage (permintaan > 0)
+// ---------- PENGATURAN PAJAK (PPN) ----------
+// Disimpan di browser (localStorage) dan dicoba juga dikirim ke cloud (target: simpanPengaturan).
+// Kalau backend sudah menyimpan MEMORY.settings.pajakRates, nilai dari cloud yang dipakai (sama untuk semua user).
+const PAJAK_DEFAULT = { rates: [11, 12], def: 11 };
+function pajakBersih(arr) {
+  const out = [];
+  (arr || []).forEach(v => { const n = Math.round(Number(String(v).replace(',', '.')) * 100) / 100; if(isFinite(n) && n > 0 && n <= 100 && out.indexOf(n) === -1) out.push(n); });
+  return out.sort((a, b) => a - b);
+}
+function pajakCfg() {
+  let c = null;
+  try {
+    const cloud = MEMORY.settings && MEMORY.settings.pajakRates;
+    if(cloud) c = typeof cloud === 'string' ? JSON.parse(cloud) : cloud;
+  } catch(e) { c = null; }
+  if(!c) { try { c = JSON.parse(localStorage.getItem('pajakCfgLocal') || 'null'); } catch(e) { c = null; } }
+  if(!c) c = PAJAK_DEFAULT;
+  let rates = pajakBersih(c.rates);
+  if(!rates.length) rates = PAJAK_DEFAULT.rates.slice();
+  const def = rates.indexOf(Number(c.def)) !== -1 ? Number(c.def) : rates[0];
+  return { rates, def };
+}
+function pajakPilihUser(v) { try { localStorage.setItem('pengPajakPilih', String(v)); } catch(e) {} }
+function pajakIsiSelect(selId) {
+  const sel = document.getElementById(selId || 'pengPajak'); if(!sel) return;
+  const c = pajakCfg();
+  let cur = null;
+  try { cur = localStorage.getItem('pengPajakPilih'); } catch(e) {}
+  if(cur === null || cur === "") cur = sel.value;
+  if(cur === null || cur === undefined || cur === "" || (cur !== "0" && c.rates.indexOf(Number(cur)) === -1)) cur = String(c.def);
+  sel.innerHTML = `<option value="0">Tanpa Pajak</option>` + c.rates.map(r => `<option value="${r}">PPN ${r}%</option>`).join("");
+  sel.value = cur;
+}
+function pajakRenderAdmin() {
+  const inp = document.getElementById('pajakRatesInput'); if(!inp) return;
+  const c = pajakCfg();
+  inp.value = c.rates.join(", ");
+  document.getElementById('pajakDefaultSelect').innerHTML = c.rates.map(r => `<option value="${r}" ${r === c.def ? 'selected' : ''}>${r}%</option>`).join("");
+  inp.oninput = function() {
+    const r = pajakBersih(this.value.split(/[;,\s]+/));
+    const ds = document.getElementById('pajakDefaultSelect'), old = ds.value;
+    ds.innerHTML = r.map(x => `<option value="${x}" ${String(x) === old ? 'selected' : ''}>${x}%</option>`).join("");
+  };
+  document.getElementById('pajakAdminInfo').innerHTML = `Pilihan yang tampil di Pengajuan Permintaan: <b>Tanpa Pajak</b>${c.rates.map(r => `, <b>PPN ${r}%</b>`).join("")} &middot; bawaan <b>${c.def}%</b>`;
+}
+function pajakSimpanAdmin() {
+  const rates = pajakBersih(document.getElementById('pajakRatesInput').value.split(/[;,\s]+/));
+  if(!rates.length) return alert('Isi minimal satu tarif pajak (angka persen, contoh: 11, 12).');
+  const def = Number(document.getElementById('pajakDefaultSelect').value);
+  const cfg = { rates, def: rates.indexOf(def) !== -1 ? def : rates[0] };
+  try { localStorage.setItem('pajakCfgLocal', JSON.stringify(cfg)); } catch(e) {}
+  if(!MEMORY.settings) MEMORY.settings = {};
+  MEMORY.settings.pajakRates = cfg;
+  try { localStorage.removeItem('pengPajakPilih'); } catch(e) {}
+  pajakRenderAdmin();
+  const sel = document.getElementById('pengPajak'); if(sel) { sel.value = ""; pajakIsiSelect(); }
+  // Kirim ke cloud bila backend mendukung; kalau tidak, tetap tersimpan di browser ini.
+  postCloud('simpanPengaturan', { key: 'pajakRates', value: JSON.stringify(cfg) })
+    .then(() => showDoneMessage('Pengaturan pajak disimpan untuk semua user.'))
+    .catch(() => showDoneMessage('Pengaturan pajak disimpan di browser ini. (Backend belum mendukung simpan ke cloud.)'));
+}
+function pajakHitung(total, pct) {
+  const ppn = Math.round((Number(total) || 0) * (Number(pct) || 0) / 100);
+  return { ppn, total2: (Number(total) || 0) + ppn };
+}
+
 const PENG_KATEGORI = [
   { prefix: "PROD", label: "Produksi" },
   { prefix: "APD", label: "APD" },
@@ -3460,13 +3597,77 @@ function pengHitung(prefix, opt) {
   };
 }
 
+// Data dokumen untuk footer cetak (ubah di sini bila nomor dokumen / revisi berubah)
+const PENG_DOK = { nomor: "FRM-HG-01-02", revisi: "00", terbit: "24 Oktober 2011" };
+
+function pengPrintHead(title) { return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
+  <style>
+    @page { size: A4 landscape; margin: 8mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; font-size: 10px; }
+    .toolbar { padding: 10px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
+    .toolbar button { padding: 8px 18px; font-size: 14px; cursor: pointer; }
+    .sheet { width: 1050px; padding: 2px 4px; page-break-after: always; display: flex; flex-direction: column; }
+    .sheet > .dokfoot { margin-top: auto; }
+    table.dokfoot { width: 100%; table-layout: fixed; }
+    .dokfoot td { font-size: 8px; font-weight: bold; padding: 1px 3px; border: 1px solid #000; }
+    .signwrap { margin-bottom: 8px; }
+    .sheet:last-child { page-break-after: auto; }
+    .head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
+    .logo { width: 70px; }
+    .ttl { flex: 1; text-align: center; }
+    .head { border-bottom: none; }
+    .ttl { text-align: left; }
+    .jd { font-size: 17px; font-weight: bold; font-style: italic; }
+    .pr { font-size: 15px; font-weight: bold; font-style: italic; margin-top: 4px; }
+    .meta { font-size: 10px; text-align: right; line-height: 1.5; }
+    .per { margin: 6px 0; font-size: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    th, td { border: 1px solid #000; padding: 3px 4px; font-size: 9px; text-align: left; text-transform: none; letter-spacing: 0; }
+    th { background: #e5e7eb; text-align: center; font-weight: bold; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+    .num { text-align: right; }
+    .req-on { font-weight: bold; background: #fef9c3; }
+    .peng-tot td { font-weight: bold; background: #f3f4f6; }
+    .signwrap { display: flex; justify-content: flex-end; margin-top: 18px; page-break-inside: avoid; }
+    table.signtbl { width: 34%; margin-top: 0; table-layout: fixed; }
+    .signtbl th { background: #fff; font-size: 11px; padding: 4px; border: 1px solid #000; }
+    .signtbl td { border: 1px solid #000; }
+    .signtbl td.sbox { height: 78px; border-bottom: none; }
+    .signtbl td.snm { font-size: 8px; font-weight: bold; padding: 1px 3px; border-top: none; }
+    .signtbl tr:nth-child(3) td { border-top: 1px solid #000; }
+    .bottomrow { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 14px; page-break-inside: avoid; }
+    .bottomrow .signwrap { margin-top: 0; }
+    table.lap-sum { width: auto; margin-top: 0; }
+    .lap-sum td { white-space: nowrap; border: none; font-size: 12px; font-weight: bold; padding: 3px 8px 3px 4px; text-align: left; }
+    .lap-sum td.ls-r { padding-right: 18px; }
+    .lap-sum td.ls-n { text-align: right; min-width: 110px; }
+    .lap-sum tr.ls-last td.ls-n, .lap-sum tr.ls-last td.ls-r { border-top: 1px solid #000; }
+    .lap-table th { font-size: 9px; }
+    @media print { .toolbar { display: none; } }
+  </style></head><body>`; }
+
+// Judul form & periode laporan (dipakai di cetak dan Excel)
+function pengJudul(d) { return `Form Permintaan Pembelian Kebutuhan Rutin ${d.label}`; }
+function pengPeriodeLabel(opt) {
+  const bln = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const a = String(opt.dari || "").split("-"), b = String(opt.sampai || "").split("-");
+  if(a.length < 3 || b.length < 3) return "-";
+  const ma = bln[Number(a[1]) - 1], mb = bln[Number(b[1]) - 1];
+  if(a[0] === b[0] && a[1] === b[1]) return `${ma} ${a[0]}`;
+  if(a[0] === b[0]) return `${ma} - ${mb} ${a[0]}`;
+  return `${ma} ${a[0]} - ${mb} ${b[0]}`;
+}
+
 function pengOpsiDariForm() {
   return {
     dari: document.getElementById('pengDari').value,
     sampai: document.getElementById('pengSampai').value,
     line: document.getElementById('pengLine').value,
     pct: Math.max(0, Number(document.getElementById('pengPersen').value) || 0) / 100,
-    tampilSemua: document.getElementById('pengSemua').checked
+    tampilSemua: document.getElementById('pengSemua').checked,
+    pajak: Number((document.getElementById('pengPajak') || {}).value) || 0
   };
 }
 
@@ -3508,7 +3709,13 @@ function pengTableHtml(d, mode) {
       <td>${ketCell}</td>
     </tr>`;
   });
-  h += `<tr class="peng-tot"><td colspan="${8 + nc}" style="text-align:right;">Jumlah item yang diajukan</td><td class="num">${d.itemDiajukan}</td><td style="text-align:right;">TOTAL</td><td class="num">${d.grandTotal ? NF(d.grandTotal) : ""}</td><td></td></tr>`;
+  const pj = d.opt.pajak || 0, hp = pajakHitung(d.grandTotal, pj);
+  h += `<tr class="peng-tot"><td colspan="${8 + nc}" style="text-align:right;">Jumlah item yang diajukan</td><td class="num">${d.itemDiajukan}</td><td style="text-align:right;">${pj ? 'Total 1' : 'TOTAL'}</td><td class="num">${d.grandTotal ? NF(d.grandTotal) : ""}</td><td></td></tr>`;
+  if(pj) {
+    const blank = `<td colspan="${9 + nc}" style="border:none; background:#fff;"></td>`, end = `<td style="border:none; background:#fff;"></td>`;
+    h += `<tr class="peng-tot">${blank}<td style="text-align:right;">PPN ${pj}%</td><td class="num">${NF(hp.ppn)}</td>${end}</tr>`;
+    h += `<tr class="peng-tot">${blank}<td style="text-align:right;">Total 2</td><td class="num">${NF(hp.total2)}</td>${end}</tr>`;
+  }
   return h + `</tbody></table>`;
 }
 
@@ -3524,6 +3731,7 @@ function renderPengajuan() {
   const adaOpsi = new Set([...lineSel.options].map(o => o.value));
   pilihan.forEach(l => { if(!adaOpsi.has(l)) { const o = document.createElement('option'); o.value = l; o.textContent = l; lineSel.appendChild(o); } });
   pengSetDefaultPeriode(false);
+  pajakIsiSelect();
   const opt = pengOpsiDariForm();
   const list = pengKategoriList();
   if(!list.some(k => k.prefix === pengAktif)) pengAktif = list[0].prefix;
@@ -3564,60 +3772,42 @@ function pengCetak(semua) {
 
   const logo = (MEMORY.settings && MEMORY.settings.logoDataUrl) ? `<img src="${MEMORY.settings.logoDataUrl}" style="height:46px;">` : "";
   const tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
-  const body = sections.map(d => `
+  const body = sections.map((d, idx) => `
     <div class="sheet" data-prefix="${esc(d.prefix)}">
       <div class="head">
         <div class="logo">${logo}</div>
         <div class="ttl">
-          <div class="co">PT ARGAPURA</div>
-          <div class="jd">FORM PENGAJUAN PERMINTAAN BARANG - ${esc(d.label.toUpperCase())}</div>
+          <div class="jd">${esc(pengJudul(d))}</div>
+          <div class="pr">Periode : ${esc(pengPeriodeLabel(opt))}</div>
         </div>
         <div class="meta">
           <div>Tanggal Cetak: <b>${tglCetak}</b></div>
           <div>Line: <b>${opt.line ? esc(opt.line) : 'Semua Line'}</b></div>
+          <div>Pajak: <b>${opt.pajak ? 'PPN ' + opt.pajak + '%' : 'Tanpa Pajak'}</b></div>
         </div>
       </div>
       <div class="per">Periode pemakaian actual: <b>${pengIdDate(opt.dari)}</b> s/d <b>${pengIdDate(opt.sampai)}</b> &nbsp;|&nbsp; Permintaan untuk kebutuhan <b>2 bulan ke depan</b> &nbsp;|&nbsp; Minimal stok: <b>${Math.round(opt.pct * 100)}%</b> dari pemakaian per bulan &nbsp;|&nbsp; ${d.prefix === "PROD" ? "Termasuk potensi shortage" : "Hanya barang <b>Habis / Reorder Limit / potensi shortage</b>"}</div>
       ${pengTableHtml(d, 'print')}
       ${d.lainnya.length ? `<div class="per">Lainnya = ${esc(d.lainnya.join(', '))}</div>` : ''}
-      <div class="sign">
-        <div><div>Dibuat oleh,</div><div class="box"></div><div class="nm">${esc(currentActiveName || '')}</div></div>
-        <div><div>Diperiksa oleh,</div><div class="box"></div><div class="nm">(................................)</div></div>
-        <div><div>Disetujui oleh,</div><div class="box"></div><div class="nm">(................................)</div></div>
+      <div class="signwrap">
+        <table class="signtbl">
+          <tr><th>Dibuat oleh,</th><th>Diperiksa oleh,</th><th>Diketahui oleh,</th></tr>
+          <tr><td class="sbox"></td><td class="sbox"></td><td class="sbox"></td></tr>
+          <tr><td class="snm">Nama : ${esc(currentActiveName || '')}</td><td class="snm">Nama :</td><td class="snm">Nama :</td></tr>
+          <tr><td class="snm">Tgl : ${tglCetak}</td><td class="snm">Tgl :</td><td class="snm">Tgl :</td></tr>
+        </table>
       </div>
+      <table class="dokfoot"><tr>
+        <td style="width:18%">No. Dokumen : ${esc(PENG_DOK.nomor)}</td>
+        <td style="width:40%">Revisi : ${esc(PENG_DOK.revisi)}</td>
+        <td style="width:22%">Tanggal terbit : ${esc(PENG_DOK.terbit)}</td>
+        <td style="width:20%">Halaman : ${idx + 1} dari ${sections.length}</td>
+      </tr></table>
     </div>`).join("");
 
   const win = window.open('', '_blank');
   if(!win) return alert("Pop-up diblokir browser. Izinkan pop-up untuk mencetak.");
-  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Pengajuan Permintaan Barang</title>
-  <style>
-    @page { size: A4 landscape; margin: 8mm; }
-    * { box-sizing: border-box; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 0; font-size: 10px; }
-    .toolbar { padding: 10px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
-    .toolbar button { padding: 8px 18px; font-size: 14px; cursor: pointer; }
-    .sheet { width: 1050px; padding: 2px 4px; page-break-after: always; }
-    .sheet:last-child { page-break-after: auto; }
-    .head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
-    .logo { width: 70px; }
-    .ttl { flex: 1; text-align: center; }
-    .co { font-size: 15px; font-weight: bold; }
-    .jd { font-size: 13px; font-weight: bold; margin-top: 2px; }
-    .meta { font-size: 10px; text-align: right; line-height: 1.5; }
-    .per { margin: 6px 0; font-size: 10px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-    th, td { border: 1px solid #000; padding: 3px 4px; font-size: 9px; text-align: left; text-transform: none; letter-spacing: 0; }
-    th { background: #e5e7eb; text-align: center; font-weight: bold; }
-    thead { display: table-header-group; }
-    tr { page-break-inside: avoid; }
-    .num { text-align: right; }
-    .req-on { font-weight: bold; background: #fef9c3; }
-    .peng-tot td { font-weight: bold; background: #f3f4f6; }
-    .sign { display: flex; justify-content: space-around; margin-top: 10px; page-break-inside: avoid; font-size: 10px; text-align: center; }
-    .sign .box { height: 42px; width: 180px; border-bottom: 1px solid #000; margin: 0 auto; }
-    .sign .nm { margin-top: 3px; }
-    @media print { .toolbar { display: none; } }
-  </style></head><body>
+  win.document.write(`${pengPrintHead('Pengajuan Permintaan Barang')}
   <div class="toolbar"><button onclick="window.print()">Print</button> <span style="font-size:12px; color:#475569;">Orientasi sudah diatur Landscape (A4).</span></div>
   ${body}</body></html>`);
   win.document.close();
@@ -3639,6 +3829,7 @@ function pengPasHalaman(doc) {
     }
     if(z < (el.dataset.prefix === "PROD" ? 0.55 : 0.7)) { el.style.width = LEBAR + 'px'; return; }
     el.style.zoom = z;
+    el.style.minHeight = (TINGGI / z) + 'px'; // footer No. Dokumen menempel di dasar halaman
   });
 }
 
@@ -3654,13 +3845,20 @@ function pengDownloadExcel() {
     for(let i = 0; i < nc; i++) head1.push("");
     head1.push("Pemakaian Per Bulan", "Sisa Stok Sekarang", `Minimal Stok (${Math.round(opt.pct * 100)}%/bulan)`, "Permintaan 2 Bulan ke Depan", "Taksiran Harga", "", "Keterangan");
     const head2 = ["", "", "", ""].concat(d.cols, ["Total", "", "", "", "", "Harga Satuan", "Total Harga", ""]);
-    const aoa = [[`FORM PENGAJUAN PERMINTAAN BARANG - ${d.label.toUpperCase()}`], [`Periode pemakaian: ${pengIdDate(opt.dari)} s/d ${pengIdDate(opt.sampai)} | Line: ${opt.line || 'Semua'}${d.lainnya.length ? ' | Lainnya = ' + d.lainnya.join(', ') : ''}`], [], head1, head2];
+    const aoa = [[pengJudul(d)], [`Periode : ${pengPeriodeLabel(opt)}  |  Pemakaian: ${pengIdDate(opt.dari)} s/d ${pengIdDate(opt.sampai)} | Line: ${opt.line || 'Semua'}${d.lainnya.length ? ' | Lainnya = ' + d.lainnya.join(', ') : ''}`], [], head1, head2];
     d.rows.forEach((r, i) => aoa.push([i + 1, r.kode, r.nama, r.satuan].concat(r.perLine, [r.total, r.perBulan, r.sisa, r.minStok, r.permintaan, r.harga || "", r.totalHarga || "", [r.auto, r.ket].filter(Boolean).join(" - ")])));
     const lastCol = 4 + nc + 1 + 4 + 2; // indeks kolom Keterangan
     aoa.push([]);
     const tot = new Array(lastCol + 1).fill("");
     tot[lastCol - 4] = "Jumlah item diajukan"; tot[lastCol - 3] = d.itemDiajukan; tot[lastCol - 2] = "TOTAL"; tot[lastCol - 1] = d.grandTotal || "";
     aoa.push(tot);
+    if(opt.pajak) {
+      const hp = pajakHitung(d.grandTotal, opt.pajak);
+      tot[lastCol - 2] = "Total 1";
+      const r1 = new Array(lastCol + 1).fill(""); r1[lastCol - 2] = `PPN ${opt.pajak}%`; r1[lastCol - 1] = hp.ppn;
+      const r2 = new Array(lastCol + 1).fill(""); r2[lastCol - 2] = "Total 2"; r2[lastCol - 1] = hp.total2;
+      aoa.push(r1, r2);
+    }
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     ws['!merges'] = [
       { s: { r: 3, c: 4 }, e: { r: 3, c: 4 + nc } },
@@ -3675,6 +3873,203 @@ function pengDownloadExcel() {
   });
   if(sheets === 0) return alert("Tidak ada barang yang perlu diexport pada periode ini.");
   XLSX.writeFile(wb, `Pengajuan_Permintaan_${new Date().toISOString().split('T')[0]}.xlsx`);
+}
+
+// ====================================================================
+// LAPORAN PEMBELIAN KEBUTUHAN RUTIN (estimasi dari Pengajuan + actual pembelian)
+// ====================================================================
+const LAP_KAT = ["PROD", "APD", "LAB", "DAPUR"];
+let lapAktif = "PROD";
+let lapExtra = {};
+try { lapExtra = JSON.parse(localStorage.getItem('laporanPembelianLocal') || '{}') || {}; } catch(e) { lapExtra = {}; }
+function lapSave() { try { localStorage.setItem('laporanPembelianLocal', JSON.stringify(lapExtra)); } catch(e) {} }
+
+function lapLabel(prefix) { const k = pengKategoriList().find(x => x.prefix === prefix); return k ? k.label : prefix; }
+function lapJudul(prefix) { return `Form Laporan Pembelian Kebutuhan Rutin ${lapLabel(prefix)}`; }
+
+function lapOpt() {
+  pengSetDefaultPeriode(false);
+  const o = pengOpsiDariForm();
+  const sel = document.getElementById('lapPajak');
+  o.pajak = sel ? (Number(sel.value) || 0) : 0;
+  return o;
+}
+function lapUbahPeriode() {
+  document.getElementById('pengDari').value = document.getElementById('lapDari').value;
+  document.getElementById('pengSampai').value = document.getElementById('lapSampai').value;
+  renderLapBeli();
+}
+function lapActual(opt, kode) { return ((lapExtra[pengPeriodeLabel(opt)] || {})[kode]) || {}; }
+function lapSet(kode, field, val) {
+  const k = pengPeriodeLabel(lapOpt());
+  if(!lapExtra[k]) lapExtra[k] = {};
+  if(!lapExtra[k][kode]) lapExtra[k][kode] = {};
+  lapExtra[k][kode][field] = field === 'ket' ? String(val || "").trim() : (val === "" ? "" : Math.max(0, Number(val) || 0));
+  lapSave();
+  renderLapBeli();
+}
+
+function lapHitung(prefix, opt) {
+  const d = pengHitung(prefix, opt);
+  let tak = 0, bel = 0;
+  d.rows.forEach(r => {
+    const a = lapActual(opt, r.kode);
+    r.pembJml = (a.jml === undefined || a.jml === "") ? "" : Number(a.jml);
+    r.pembHarga = (a.harga === undefined || a.harga === "") ? "" : Number(a.harga);
+    r.lapKet = a.ket || "";
+    tak += r.totalHarga; bel += Number(r.pembHarga) || 0;
+  });
+  const pj = opt.pajak || 0, t = pajakHitung(tak, pj), b = pajakHitung(bel, pj);
+  const L = { tak, bel, ppnTak: t.ppn, tot2Tak: t.total2, ppnBel: b.ppn, tot2Bel: b.total2 };
+  L.belanja = pj ? b.total2 : bel;
+  L.diterima = pj ? t.total2 : tak;
+  L.selisih = L.diterima - L.belanja;
+  d.lap = L;
+  return d;
+}
+
+function lapTableHtml(d, mode) {
+  const edit = mode === 'screen', pj = d.opt.pajak || 0, L = d.lap;
+  const R = v => v ? NF(v) : "";
+  let h = `<table class="peng-table lap-table"><thead><tr>
+    <th rowspan="2">No</th><th rowspan="2">Kode</th><th rowspan="2" style="min-width:160px;">Nama Barang</th>
+    <th rowspan="2">Total<br>Pemakaian</th><th rowspan="2">Sisa<br>Stok</th><th rowspan="2">Minimal<br>Stok</th>
+    <th colspan="4">Permintaan (Estimasi)</th><th colspan="3">Pembelian (Actual)</th>
+    <th rowspan="2" style="min-width:140px;">Keterangan</th>
+  </tr><tr><th>Jml</th><th>Satuan</th><th>Harga Satuan</th><th>Total Harga</th><th>Jml</th><th>Satuan</th><th>Harga</th></tr></thead><tbody>`;
+  if(d.rows.length === 0) h += `<tr><td colspan="14" style="text-align:center; color:#94a3b8;">Tidak ada barang pada periode ini.</td></tr>`;
+  d.rows.forEach((r, i) => {
+    const jmlCell = edit ? `<input type="number" min="0" value="${r.pembJml}" placeholder="${r.permintaan || 0}" style="width:70px; margin:0; padding:6px 8px;" onchange="lapSet('${r.kode}','jml',this.value)">` : (r.pembJml === "" ? "" : pengFmt(r.pembJml));
+    const hargaCell = edit ? `<input type="number" min="0" value="${r.pembHarga}" placeholder="0" style="width:105px; margin:0; padding:6px 8px;" onchange="lapSet('${r.kode}','harga',this.value)">` : (r.pembHarga === "" ? "" : NF(r.pembHarga));
+    const ketCell = edit ? `<input type="text" value="${esc(r.lapKet).replace(/"/g, '&quot;')}" placeholder="Catatan" style="width:100%; margin:0; padding:6px 8px;" onchange="lapSet('${r.kode}','ket',this.value)">` : esc(r.lapKet);
+    h += `<tr><td>${i + 1}</td><td style="white-space:nowrap">${esc(r.kode)}</td><td>${esc(r.nama)}</td>
+      <td class="num">${R(r.total) ? pengFmt(r.total) : ""}</td><td class="num" style="${r.sisa < 0 ? 'color:#dc2626; font-weight:bold;' : ''}">${pengFmt(r.sisa)}</td><td class="num">${pengFmt(r.minStok)}</td>
+      <td class="num req ${r.permintaan > 0 ? 'req-on' : ''}">${r.permintaan > 0 ? pengFmt(r.permintaan) : ""}</td><td>${r.permintaan > 0 ? esc(r.satuan) : ""}</td>
+      <td class="num">${R(r.harga)}</td><td class="num">${R(r.totalHarga)}</td>
+      <td class="num">${jmlCell}</td><td>${r.pembJml !== "" || edit ? esc(r.satuan) : ""}</td><td class="num">${hargaCell}</td>
+      <td>${ketCell}</td></tr>`;
+  });
+  const blank = `<td style="border:none; background:#fff;"></td>`;
+  const tot = (lbl, a, b) => `<tr class="peng-tot"><td colspan="8" style="border:none; background:#fff;"></td><td style="text-align:right;">${lbl}</td><td class="num">${NF(a)}</td>${blank}<td style="text-align:right;">${lbl}</td><td class="num">${NF(b)}</td>${blank}</tr>`;
+  if(pj) h += tot('Total 1', L.tak, L.bel) + tot(`PPN ${pj}%`, L.ppnTak, L.ppnBel) + tot('Total 2', L.tot2Tak, L.tot2Bel);
+  else h += tot('Total', L.tak, L.bel);
+  return h + `</tbody></table>`;
+}
+
+function lapSummaryHtml(d) {
+  const L = d.lap, row = (a, b, cls) => `<tr class="${cls || ''}"><td class="ls-l">${a}</td><td class="ls-r">Rp</td><td class="ls-n">${b}</td></tr>`;
+  return `<table class="lap-sum">${row('Total Belanja', NF(L.belanja))}${row('Uang Yang Diterima', NF(L.diterima))}${row('Kurang/Lebih', (L.selisih < 0 ? '-' : '') + NF(Math.abs(L.selisih)), 'ls-last')}</table>`;
+}
+
+function renderLapBeli() {
+  const wrap = document.getElementById('lapTableWrap'); if(!wrap) return;
+  pajakIsiSelect('lapPajak');
+  const opt = lapOpt();
+  document.getElementById('lapDari').value = opt.dari;
+  document.getElementById('lapSampai').value = opt.sampai;
+  document.getElementById('lapJudul').textContent = lapJudul(lapAktif);
+  const d = lapHitung(lapAktif, opt);
+  document.getElementById('lapInfo').innerHTML = `Periode laporan: <strong>${esc(pengPeriodeLabel(opt))}</strong> &middot; Pajak: <strong>${opt.pajak ? 'PPN ' + opt.pajak + '%' : 'Tanpa Pajak'}</strong> &middot; ${d.rows.length} barang. Persen minimal stok &amp; filter line mengikuti menu Pengajuan Permintaan.`;
+  wrap.innerHTML = lapTableHtml(d, 'screen');
+  document.getElementById('lapSumWrap').innerHTML = lapSummaryHtml(d);
+}
+
+function pengDokFoot(i, n) {
+  return `<table class="dokfoot"><tr>
+    <td style="width:18%">No. Dokumen : ${esc(PENG_DOK.nomor)}</td><td style="width:40%">Revisi : ${esc(PENG_DOK.revisi)}</td>
+    <td style="width:22%">Tanggal terbit : ${esc(PENG_DOK.terbit)}</td><td style="width:20%">Halaman : ${i + 1} dari ${n}</td></tr></table>`;
+}
+
+function lapCetak(semua) {
+  const opt = lapOpt();
+  const prefixes = semua ? LAP_KAT : [lapAktif];
+  const sections = prefixes.map(p => lapHitung(p, opt)).filter(d => !semua || d.rows.length > 0);
+  if(sections.length === 0 || sections[0].rows.length === 0) return alert("Tidak ada barang untuk dicetak pada periode ini.");
+  const logo = (MEMORY.settings && MEMORY.settings.logoDataUrl) ? `<img src="${MEMORY.settings.logoDataUrl}" style="height:46px;">` : "";
+  const tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+  const body = sections.map((d, idx) => `
+    <div class="sheet" data-prefix="${esc(d.prefix)}">
+      <div class="head">
+        <div class="logo">${logo}</div>
+        <div class="ttl"><div class="jd">${esc(lapJudul(d.prefix))}</div><div class="pr">Periode : ${esc(pengPeriodeLabel(opt))}</div></div>
+        <div class="meta"><div>Tanggal Cetak: <b>${tglCetak}</b></div><div>Pajak: <b>${opt.pajak ? 'PPN ' + opt.pajak + '%' : 'Tanpa Pajak'}</b></div></div>
+      </div>
+      ${lapTableHtml(d, 'print')}
+      <div class="bottomrow">
+        <div>${lapSummaryHtml(d)}</div>
+        <div class="signwrap"><table class="signtbl">
+          <tr><th>Dibuat oleh,</th><th>Diperiksa oleh,</th><th>Diketahui oleh,</th></tr>
+          <tr><td class="sbox"></td><td class="sbox"></td><td class="sbox"></td></tr>
+          <tr><td class="snm">Nama : ${esc(currentActiveName || '')}</td><td class="snm">Nama :</td><td class="snm">Nama :</td></tr>
+          <tr><td class="snm">Tgl : ${tglCetak}</td><td class="snm">Tgl :</td><td class="snm">Tgl :</td></tr>
+        </table></div>
+      </div>
+      ${pengDokFoot(idx, sections.length)}
+    </div>`).join("");
+  const win = window.open('', '_blank');
+  if(!win) return alert("Pop-up diblokir browser. Izinkan pop-up untuk mencetak.");
+  win.document.write(`${pengPrintHead('Laporan Pembelian Kebutuhan Rutin')}
+  <div class="toolbar"><button onclick="window.print()">Print</button> <span style="font-size:12px; color:#475569;">Orientasi sudah diatur Landscape (A4).</span></div>
+  ${body}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { try { pengPasHalaman(win.document); win.print(); } catch(e) {} }, 600);
+}
+
+// Excel: kolom Pembelian (Actual) bisa diisi di Excel; Total, PPN, Total Belanja & Kurang/Lebih memakai rumus otomatis.
+function lapExcelSheet(d, opt, idx, nSheet) {
+  const n = d.rows.length, pj = opt.pajak || 0, F0 = 6, last = F0 + n - 1;
+  const aoa = [
+    [lapJudul(d.prefix)], [`Periode : ${pengPeriodeLabel(opt)}`], [],
+    ["No", "Kode", "Nama Barang", "Total Pemakaian", "Sisa Stok", "Minimal Stok", "Permintaan (Estimasi)", "", "", "", "Pembelian (Actual)", "", "", "Keterangan"],
+    ["", "", "", "", "", "", "Jml", "Satuan", "Harga Satuan", "Total Harga", "Jml", "Satuan", "Harga", ""]
+  ];
+  d.rows.forEach((r, i) => aoa.push([
+    i + 1, r.kode, r.nama, r.total || null, r.sisa, r.minStok,
+    r.permintaan > 0 ? r.permintaan : null, r.permintaan > 0 ? r.satuan : null, r.harga || null, null,
+    r.pembJml === "" ? null : r.pembJml, r.satuan, r.pembHarga === "" ? null : r.pembHarga, r.lapKet || null
+  ]));
+  const t1 = last + 1, ppn = t1 + 1, t2 = t1 + 2, fin = pj ? t2 : t1, s1 = fin + 2;
+  const pad = () => new Array(14).fill(null);
+  const rowsTot = [];
+  const mk = (r, c, v) => { while(aoa.length < r) aoa.push(pad()); if(!aoa[r - 1]) aoa[r - 1] = pad(); aoa[r - 1][c] = v; };
+  mk(t1, 8, pj ? "Total 1" : "Total"); mk(t1, 11, pj ? "Total 1" : "Total");
+  if(pj) { mk(ppn, 8, `PPN ${pj}%`); mk(ppn, 11, `PPN ${pj}%`); mk(t2, 8, "Total 2"); mk(t2, 11, "Total 2"); }
+  mk(s1, 2, "Total Belanja"); mk(s1 + 1, 2, "Uang Yang Diterima"); mk(s1 + 2, 2, "Kurang/Lebih");
+  mk(s1, 9, "Dibuat oleh,"); mk(s1, 12, "Diperiksa oleh,"); mk(s1, 13, "Diketahui oleh,");
+  mk(s1 + 4, 9, `Nama : ${currentActiveName || ''}`); mk(s1 + 4, 12, "Nama :"); mk(s1 + 4, 13, "Nama :");
+  mk(s1 + 5, 9, `Tgl : ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`); mk(s1 + 5, 12, "Tgl :"); mk(s1 + 5, 13, "Tgl :");
+  const fr = s1 + 7;
+  mk(fr, 0, `No. Dokumen : ${PENG_DOK.nomor}`); mk(fr, 2, `Revisi : ${PENG_DOK.revisi}`); mk(fr, 9, `Tanggal terbit : ${PENG_DOK.terbit}`); mk(fr, 13, `Halaman : ${idx + 1} dari ${nSheet}`);
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const F = (r, c, f, v) => { ws[XLSX.utils.encode_cell({ r: r - 1, c })] = { t: 'n', f, v, z: '#,##0' }; };
+  const L = d.lap;
+  d.rows.forEach((r, i) => F(F0 + i, 9, `G${F0 + i}*I${F0 + i}`, r.totalHarga));
+  F(t1, 9, `SUM(J${F0}:J${last})`, L.tak); F(t1, 12, `SUM(M${F0}:M${last})`, L.bel);
+  if(pj) {
+    F(ppn, 9, `ROUND(J${t1}*${pj}/100,0)`, L.ppnTak); F(ppn, 12, `ROUND(M${t1}*${pj}/100,0)`, L.ppnBel);
+    F(t2, 9, `J${t1}+J${ppn}`, L.tot2Tak); F(t2, 12, `M${t1}+M${ppn}`, L.tot2Bel);
+  }
+  F(s1, 3, `M${fin}`, L.belanja); F(s1 + 1, 3, `J${fin}`, L.diterima); F(s1 + 2, 3, `D${s1 + 1}-D${s1}`, L.selisih);
+  for(let r = F0; r <= last; r++) [8, 12].forEach(c => { const cell = ws[XLSX.utils.encode_cell({ r: r - 1, c })]; if(cell && cell.t === 'n') cell.z = '#,##0'; });
+  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: fr - 1, c: 13 } });
+  const mg = (r1, c1, r2, c2) => ({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
+  ws['!merges'] = [mg(3, 6, 3, 9), mg(3, 10, 3, 12)];
+  [0, 1, 2, 3, 4, 5, 13].forEach(c => ws['!merges'].push(mg(3, c, 4, c)));
+  ws['!cols'] = [{wch:5},{wch:13},{wch:34},{wch:16},{wch:10},{wch:11},{wch:8},{wch:9},{wch:13},{wch:15},{wch:8},{wch:9},{wch:15},{wch:30}];
+  return ws;
+}
+
+function lapExcel(semua) {
+  const opt = lapOpt();
+  const prefixes = semua ? LAP_KAT : [lapAktif];
+  const list = prefixes.map(p => lapHitung(p, opt)).filter(d => d.rows.length > 0);
+  if(list.length === 0) return alert("Tidak ada barang untuk diexport pada periode ini.");
+  const wb = XLSX.utils.book_new();
+  list.forEach((d, i) => XLSX.utils.book_append_sheet(wb, lapExcelSheet(d, opt, i, list.length), d.label.substring(0, 31)));
+  const tgl = new Date().toISOString().split('T')[0];
+  XLSX.writeFile(wb, semua ? `Laporan_Pembelian_${tgl}.xlsx` : `Laporan_Pembelian_${list[0].label}_${tgl}.xlsx`);
 }
 
 function downloadReportExcel() {
@@ -3860,6 +4255,28 @@ function startScanner() {
   }).catch(function(e) { console.error(e); });
 }
 </script>
+<style>
+/* ===== SUB MENU LAPORAN PEMBELIAN ===== */
+.nav-btn.nav-sub{display:none;}
+body.lap-open .nav-btn.nav-sub{display:flex;}
+.nav-btn.nav-sub .nav-ico{display:none;}
+.nav-btn.nav-group::after{content:"\25BE"; margin-left:auto; font-size:.8em; transition:transform .2s;}
+body.lap-open .nav-btn.nav-group::after{transform:rotate(180deg);}
+.sb-mini .nav-btn.nav-sub{display:none !important;}
+.sb-mini .nav-btn.nav-group::after{display:none;}
+@media (min-width:901px){
+  .nav-btn.nav-sub{height:calc(54 * var(--u)); font-size:calc(23 * var(--u)); padding-left:calc(122 * var(--u)); font-weight:600;}
+}
+@media (max-width:900px){
+  .nav-btn.nav-sub{height:36px; padding:0 12px; font-size:12px;}
+  .nav-btn.nav-group::after{margin-left:6px;}
+}
+.lap-table th{font-size:12px;}
+.lap-sum{border-collapse:collapse; width:auto;}
+.lap-sum td{border:none !important; background:transparent !important; font-weight:700; font-size:14px; padding:4px 10px 4px 2px; text-transform:none;}
+.lap-sum td.ls-n{text-align:right; min-width:130px;}
+.lap-sum tr.ls-last td.ls-n,.lap-sum tr.ls-last td.ls-r{border-top:1px solid #334155 !important;}
+</style>
 <!-- ===== SKALA OTOMATIS: proporsi tampilan sama di semua monitor ===== -->
 <style>
 :root{--z:1}
