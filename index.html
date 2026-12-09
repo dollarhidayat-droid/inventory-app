@@ -1009,15 +1009,15 @@ h2::before{background:#7c5cf5;}
 </div>
 
 <div id="registerModal" class="modal">
-  <div class="modal-content" style="max-width:420px;">
+  <div class="modal-content" id="registerBox">
     <button class="close-btn" onclick="closeRegisterModal()">Close</button>
-    <h3 style="color:#4a7fec;">Daftar Akun Baru</h3>
-    <p style="font-size:13px; color:#64748b; margin-top:-8px;">Akun akan aktif setelah disetujui oleh admin.</p>
+    <h3>Daftar Akun Baru</h3>
+    <p class="reg-sub">Akun akan aktif setelah disetujui oleh admin.</p>
     <div class="input-group"><label>Nama Lengkap *</label><input id="regNama" placeholder="Nama karyawan"></div>
     <div class="input-group"><label>Username *</label><input id="regUsername" placeholder="Contoh: budi.setiawan" autocapitalize="none"></div>
     <div class="input-group"><label>Password *</label><input id="regPass" type="password" placeholder="Minimal 4 karakter"></div>
     <div class="input-group"><label>Ulangi Password *</label><input id="regPass2" type="password" placeholder="Ulangi password"></div>
-    <button style="width:100%; padding:12px; margin-top:6px; background:#4a7fec;" onclick="submitRegister()">Kirim Pendaftaran</button>
+    <button class="reg-submit" onclick="submitRegister()">Kirim Pendaftaran</button>
   </div>
 </div>
 <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="onAvatarFileChosen(this)">
@@ -1545,9 +1545,16 @@ function hapusLoginBackground() {
 // ----- Daftar Akun (pendaftaran mandiri, perlu persetujuan admin) -----
 function openRegisterModal() {
   ['regNama', 'regUsername', 'regPass', 'regPass2'].forEach(id => { document.getElementById(id).value = ""; });
+  const ov = document.getElementById('loginOverlay'), top = ov.scrollTop;
+  ov.style.overflow = 'hidden';           // kunci: kotak login tidak bisa tergeser / ter-scroll
+  ov.scrollTop = top; ov._lockTop = top;
+  ov.onscroll = () => { if(ov.scrollTop !== ov._lockTop) ov.scrollTop = ov._lockTop; };
   document.getElementById('registerModal').style.display = 'flex';
 }
-function closeRegisterModal() { document.getElementById('registerModal').style.display = 'none'; }
+function closeRegisterModal() {
+  document.getElementById('registerModal').style.display = 'none';
+  const ov = document.getElementById('loginOverlay'); ov.style.overflow = ''; ov.onscroll = null;
+}
 function submitRegister() {
   const nama = document.getElementById('regNama').value.trim();
   const username = document.getElementById('regUsername').value.trim().toLowerCase();
@@ -2004,6 +2011,7 @@ function renderDashList(k) {
   }
 }
 
+function mvPan(d) { const sc = document.getElementById('dMoveScroll'); if (sc) sc.scrollBy({ left: d * Math.max(200, sc.clientWidth * 0.6), behavior: 'smooth' }); }
 function renderDashMove() {
   const n = dashRange;
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
@@ -2039,7 +2047,7 @@ function renderDashMove() {
     if (t.jenis === 'Masuk') mi[i] += Number(t.qty || 0); else if (t.jenis === 'Keluar') ke[i] += Number(t.qty || 0);
   });
   const miP = mi.slice(0, filled), keP = ke.slice(0, filled); // bulan yang belum terjadi tidak digambar
-  const W = 600, H = 240, L = 46, R = 16, B = 30, T = 12, max = Math.max(1, ...miP, ...keP);
+  const scroll = cnt > 14, H = 240, L = 46, R = 16, B = 30, T = 12, W = scroll ? L + R + cnt * 46 : 600, max = Math.max(1, ...miP, ...keP);
   const stepY = Math.pow(10, Math.floor(Math.log10(max / 4 || 1))) * ([1, 2, 2.5, 5, 10].find(f => f * Math.pow(10, Math.floor(Math.log10(max / 4 || 1))) >= max / 4) || 10);
   const nice = stepY * 4;
   const X = i => L + (cnt > 1 ? i * (W - L - R) / (cnt - 1) : 0), Y = v => T + (H - T - B) * (1 - v / nice);
@@ -2053,9 +2061,9 @@ function renderDashMove() {
     }
     return d;
   };
-  let g = '';
-  for (let k = 0; k <= 4; k++) { const v = stepY * k; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8eef7"/><text x="${L - 10}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#64748b">${NF(Math.round(v))}</text>`; }
-  const skip = cnt > 14 ? Math.ceil(cnt / 8) : 1; let lb = '';
+  let g = '', yl = '';
+  for (let k = 0; k <= 4; k++) { const v = stepY * k; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8eef7"/>`; yl += `<text x="${L - 10}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#64748b">${NF(Math.round(v))}</text>`; }
+  const skip = 1; let lb = '';
   for (let i = 0; i < cnt; i++) {
     if (cnt <= 14) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${Y(0)}" stroke="#eef2f8"/>`;
     if (i % skip === 0) lb += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="${cnt === 12 ? 11 : 12}" fill="#475569">${labels[i]}</text>`;
@@ -2063,7 +2071,20 @@ function renderDashMove() {
   const defs = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}" stop-opacity=".55"/><stop offset="100%" stop-color="${c}" stop-opacity=".02"/></linearGradient>`;
   const area = (a, id) => `<path d="${smooth(a)} L${X(a.length - 1)},${Y(0)} L${X(0)},${Y(0)} Z" fill="url(#${id})" class="lc-area"/>`;
   const line = (a, c) => `<path d="${smooth(a)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" class="lc-line" pathLength="1"/>` + a.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" class="lc-dot" fill="#fff" stroke="${c}" stroke-width="2.5"><title>${tips[i]}: ${NF(v)}</title></circle>`).join('');
-  document.getElementById('dMove').innerHTML = `<div class="lg"><i style="background:#7c5cf5"></i>Stok Masuk<i style="background:#fbbf24"></i>Stok Keluar</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px"><defs>${defs('gmi', '#7c5cf5')}${defs('gke', '#fbbf24')}</defs>${g}${lb}${area(keP, 'gke')}${area(miP, 'gmi')}${line(miP, '#7c5cf5')}${line(keP, '#fbbf24')}</svg>`;
+  const lgd = `<div class="lg"><i style="background:#7c5cf5"></i>Stok Masuk<i style="background:#fbbf24"></i>Stok Keluar</div>`;
+  const body = `<defs>${defs('gmi', '#7c5cf5')}${defs('gke', '#fbbf24')}</defs>${g}${lb}${area(keP, 'gke')}${area(miP, 'gmi')}${line(miP, '#7c5cf5')}${line(keP, '#fbbf24')}`;
+  const box = document.getElementById('dMove');
+  if (!scroll) { box.innerHTML = lgd + `<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px">${body}${yl}</svg>`; return; }
+  // Banyak titik (30 Hari): sumbu-Y tetap di kiri, grafik bisa digeser kiri-kanan (scrollbar, tombol, atau drag mouse)
+  const K = 1.3, X0 = L - 12;
+  box.innerHTML = lgd + `<div style="display:flex;align-items:stretch;margin-top:6px"><svg viewBox="0 0 ${L} ${H}" style="width:${L * K}px;height:${H * K}px;flex-shrink:0">${yl}</svg>` +
+    `<div id="dMoveScroll" class="mv-scroll"><svg viewBox="${X0} 0 ${W - X0} ${H}" style="width:${(W - X0) * K}px;height:${H * K}px;display:block">${body}</svg></div></div>` +
+    `<div class="mv-hint"><button type="button" onclick="mvPan(-1)">&#8249;</button><span>Geser untuk melihat seluruh data</span><button type="button" onclick="mvPan(1)">&#8250;</button></div>`;
+  const sc = document.getElementById('dMoveScroll'); sc.scrollLeft = sc.scrollWidth; // mulai dari data terbaru
+  let down = false, sx = 0, sl = 0;
+  sc.onmousedown = e => { down = true; sx = e.pageX; sl = sc.scrollLeft; sc.classList.add('drag'); };
+  sc.onmousemove = e => { if (down) sc.scrollLeft = sl - (e.pageX - sx); };
+  sc.onmouseup = sc.onmouseleave = () => { down = false; sc.classList.remove('drag'); };
 }
 
 function doLogin(){
@@ -4387,6 +4408,39 @@ body.lap-open .nav-btn.nav-group::after{transform:rotate(180deg);}
 .main-content .container{max-width:none; width:100%; margin:20px 0 30px; padding:0 24px; box-sizing:border-box;}
 .main-content .card{max-width:100%; box-sizing:border-box;}
 @media (max-width:640px){ .main-content .container{padding:0 12px; margin:16px 0;} }
+/* ===== LOGIN & DAFTAR AKUN: ukuran sama, huruf +30%, posisi terkunci ===== */
+#loginOverlay{scrollbar-gutter:stable;}
+#registerModal{overscroll-behavior:contain;}
+#registerBox{width:616px; max-width:100%; max-height:94vh; padding:56px; border-radius:34px; box-sizing:border-box; box-shadow:0 25px 50px -12px rgba(0,0,0,.35);}
+#registerBox h3{margin:0 0 4px; color:#4a7fec; font-size:30px; font-weight:800;}
+#registerBox .reg-sub{font-size:17px; color:#64748b; margin:0 0 22px;}
+#registerBox .close-btn{font-size:17px; padding:9px 18px; border-radius:10px;}
+#registerBox .input-group{margin-bottom:12px;}
+#registerBox .input-group label{display:block; margin-bottom:4px; font-size:17px; font-weight:700; color:#334155;}
+#registerBox input{background:#eef2f9; border:1px solid #fff; border-radius:20px; padding:18px 22px; font-size:20px; color:#0f172a; box-shadow:inset 3px 3px 8px rgba(148,163,184,.35), inset -3px -3px 8px #fff;}
+#registerBox input::placeholder{color:#94a3b8;}
+#registerBox input:focus{border-color:#d3dcf0; outline:none; box-shadow:inset 4px 4px 9px rgba(148,163,184,.5), inset -4px -4px 9px #fff, 0 0 0 3px rgba(74,127,236,.18);}
+#registerBox .reg-submit{width:100%; padding:17px; margin-top:14px; font-size:21px; font-weight:700; border-radius:20px; background:#4a7fec !important; box-shadow:0 8px 18px rgba(74,127,236,.35), inset 0 1px 0 rgba(255,255,255,.35);}
+@media (max-width:640px){ #registerBox{padding:28px 22px;} }
+/* ===== DASHBOARD: tulisan legend / tabel / score card lebih besar (+30%) ===== */
+.mv-scroll{flex:1; min-width:0; overflow-x:auto; overflow-y:hidden; cursor:grab; user-select:none; scrollbar-width:thin; scrollbar-color:#b9aef5 #ece9fb;}
+.mv-scroll.drag{cursor:grabbing;}
+.mv-hint{display:flex; align-items:center; justify-content:center; gap:12px; margin-top:6px; font-size:13px; color:#94a3b8;}
+.mv-hint button{background:#fff; color:#5b4be0; border:0; width:30px; height:26px; padding:0; font-size:20px; line-height:1; border-radius:10px; box-shadow:0 3px 8px rgba(104,92,190,.2);}
+.mv-hint button:hover{background:#eff6ff; transform:none;}
+.lg{font-size:17px;} .lg i{width:14px; height:14px;}
+.hl p{font-size:16.3px; margin:9px 0;} .hl p i{width:12px; height:12px;} .hl p b{font-size:15.6px;} .hl p small{font-size:13px; width:44px;}
+.ra{font-size:16.3px; padding:9px 0;} .ra small{font-size:14.3px;} .ra em,.bd{font-size:14.3px; padding:4px 12px;}
+.br{font-size:16.3px; margin:9px 0;} .bt{height:12px;} .bv{font-size:15.6px; min-width:90px;}
+.mini{font-size:16.3px;}
+.pg{font-size:13px;} .pg button{font-size:13px; padding:5px 10px;}
+.pill{font-size:15.6px;}
+.fb div{font-size:15px;} .fb b{font-size:26px;}
+.sc{padding:16px; gap:14px;}
+.sc .ic{width:58px; height:58px;} .sc .ic svg{width:32px; height:32px;}
+.sc small{font-size:17px;} .sc b{font-size:34px; margin-right:6px;} .sc span{font-size:16px;}
+.sc em{font-size:15px;} .sc em small{font-size:14px;}
+
 </style>
 <script>
 (function(){
