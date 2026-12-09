@@ -334,7 +334,7 @@ h2::before{background:#7c5cf5;}
 }
 /* ===== LOGIN: background gambar 15%, efek emboss, Daftar Akun ===== */
 #loginOverlay{overflow-y:auto}
-#loginOverlay::before{content:'';position:absolute;inset:0;background-image:var(--login-bg,none);background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.15;pointer-events:none}
+#loginOverlay::before{content:'';position:absolute;inset:0;background-image:var(--login-bg,none);background-size:cover;background-position:center;background-repeat:no-repeat;opacity:var(--login-bg-opacity,.6);pointer-events:none}
 #loginPanel{position:relative;z-index:1;margin:auto}
 #loginPanel .input-group label{display:block;margin-bottom:2px}
 #loginPanel input{background:#eef2f9;border:1px solid #fff;border-radius:14px;padding:13px 16px;font-size:14px;color:#0f172a;
@@ -769,7 +769,7 @@ h2::before{background:#7c5cf5;}
 
         <div class="card">
           <h3>Gambar Background Halaman Login</h3>
-          <p style="font-size:13px; color:#64748b; margin-top:-8px;">Gambar tampil di belakang kotak login dengan transparansi 15% dan tersimpan di cloud, jadi sama untuk semua perangkat. Foto yang besar otomatis dikecilkan sebelum diupload.</p>
+          <p style="font-size:13px; color:#64748b; margin-top:-8px;">Gambar tampil di belakang kotak login dengan opasitas 60% dan tersimpan di cloud, jadi sama untuk semua perangkat. Foto yang besar otomatis dikecilkan sebelum diupload.</p>
           <div class="row" style="align-items:center;">
             <div style="flex:0 0 auto;"><img id="loginBgPreview" src="" style="display:none; width:140px; height:84px; border-radius:10px; object-fit:cover; border:1px solid #e2e8f0;"></div>
             <div style="flex:1; min-width:220px;">
