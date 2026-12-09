@@ -4016,6 +4016,71 @@ function lapCetak(semua) {
   setTimeout(() => { try { pengPasHalaman(win.document); win.print(); } catch(e) {} }, 600);
 }
 
+// Gaya Excel Laporan Pembelian: border, header berwarna (Estimasi biru, Actual hijau), kolom isian actual
+// berwarna kuning muda, total tebal, kotak tanda tangan - mengikuti format form FRM-HG-01-02.
+function lapExcelStyle(ws, o) {
+  const NC = 14, thin = { style: 'thin', color: { rgb: '000000' } };
+  const BD = { top: thin, bottom: thin, left: thin, right: thin };
+  const put = (r, c, s) => {
+    const addr = XLSX.utils.encode_cell({ r: r - 1, c });
+    if(!ws[addr]) ws[addr] = { t: 's', v: '' };
+    ws[addr].s = Object.assign({}, ws[addr].s || {}, s);
+  };
+  const rng = (r1, r2, c1, c2, s) => { for(let r = r1; r <= r2; r++) for(let c = c1; c <= c2; c++) put(r, c, s); };
+  const fill = rgb => ({ patternType: 'solid', fgColor: { rgb } });
+  const headBase = { font: { bold: true }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: BD };
+
+  put(1, 0, { font: { bold: true, sz: 14 } });
+  put(2, 0, { font: { italic: true } });
+
+  // Header tabel (2 baris)
+  rng(4, 5, 0, 5, Object.assign({ fill: fill('EDEDED') }, headBase));
+  rng(4, 5, 6, 9, Object.assign({ fill: fill('DDEBF7') }, headBase));
+  rng(4, 5, 10, 12, Object.assign({ fill: fill('E2EFDA') }, headBase));
+  rng(4, 5, 13, 13, Object.assign({ fill: fill('EDEDED') }, headBase));
+
+  // Baris data
+  rng(o.F0, o.last, 0, NC - 1, { border: BD, alignment: { vertical: 'center' } });
+  [0, 7, 11].forEach(c => rng(o.F0, o.last, c, c, { border: BD, alignment: { horizontal: 'center', vertical: 'center' } }));
+  [3, 4, 5, 6, 8, 9, 10, 12].forEach(c => rng(o.F0, o.last, c, c, { border: BD, alignment: { horizontal: 'right', vertical: 'center' } }));
+  [2, 13].forEach(c => rng(o.F0, o.last, c, c, { border: BD, alignment: { horizontal: 'left', vertical: 'center', wrapText: true } }));
+  rng(o.F0, o.last, 10, 12, { fill: fill('FFFDE7') }); // kolom isian pembelian actual
+
+  // Format angka uang
+  [8, 9, 12].forEach(c => { for(let r = o.F0; r <= o.fin; r++) { const cell = ws[XLSX.utils.encode_cell({ r: r - 1, c })]; if(cell && cell.t === 'n') cell.z = '#,##0'; } });
+
+  // Baris total (Estimasi: kolom I-J, Actual: kolom L-M)
+  for(let r = o.t1; r <= o.fin; r++) {
+    [[8, 9], [11, 12]].forEach(p => {
+      put(r, p[0], { font: { bold: true }, alignment: { horizontal: 'right' }, border: BD, fill: fill('F2F2F2') });
+      put(r, p[1], { font: { bold: true }, alignment: { horizontal: 'right' }, border: BD, fill: fill('F2F2F2') });
+    });
+  }
+
+  // Ringkasan: Total Belanja / Uang Yang Diterima / Kurang-Lebih
+  const RP = '"Rp" #,##0;[Red]-"Rp" #,##0';
+  for(let k = 0; k < 3; k++) {
+    put(o.s1 + k, 2, { font: { bold: true }, border: BD });
+    put(o.s1 + k, 3, { font: { bold: true }, alignment: { horizontal: 'right' }, border: BD });
+    const cell = ws[XLSX.utils.encode_cell({ r: o.s1 + k - 1, c: 3 })]; if(cell) cell.z = RP;
+  }
+
+  // Kotak tanda tangan: Dibuat oleh (J:L) | Diperiksa oleh (M) | Diketahui oleh (N)
+  ws['!merges'] = ws['!merges'] || [];
+  for(let k = 0; k < 6; k++) ws['!merges'].push({ s: { r: o.s1 - 1 + k, c: 9 }, e: { r: o.s1 - 1 + k, c: 11 } });
+  rng(o.s1, o.s1, 9, 13, Object.assign({ fill: fill('EDEDED') }, headBase));
+  rng(o.s1 + 1, o.s1 + 3, 9, 13, { border: BD });
+  rng(o.s1 + 4, o.s1 + 5, 9, 13, { border: BD, font: { sz: 9 } });
+
+  // Footer dokumen
+  rng(o.fr, o.fr, 0, NC - 1, { border: { top: thin }, font: { sz: 8 } });
+
+  // Tinggi baris
+  ws['!rows'] = ws['!rows'] || [];
+  ws['!rows'][3] = { hpx: 24 }; ws['!rows'][4] = { hpx: 24 };
+  for(let k = 1; k <= 3; k++) ws['!rows'][o.s1 + k - 1] = { hpx: 24 };
+}
+
 // Excel: kolom Pembelian (Actual) bisa diisi di Excel; Total, PPN, Total Belanja & Kurang/Lebih memakai rumus otomatis.
 function lapExcelSheet(d, opt, idx, nSheet) {
   const n = d.rows.length, pj = opt.pajak || 0, F0 = 6, last = F0 + n - 1;
@@ -4058,6 +4123,7 @@ function lapExcelSheet(d, opt, idx, nSheet) {
   ws['!merges'] = [mg(3, 6, 3, 9), mg(3, 10, 3, 12)];
   [0, 1, 2, 3, 4, 5, 13].forEach(c => ws['!merges'].push(mg(3, c, 4, c)));
   ws['!cols'] = [{wch:5},{wch:13},{wch:34},{wch:16},{wch:10},{wch:11},{wch:8},{wch:9},{wch:13},{wch:15},{wch:8},{wch:9},{wch:15},{wch:30}];
+  lapExcelStyle(ws, { F0, last, t1, ppn, t2, fin, s1, fr, pj });
   return ws;
 }
 
@@ -4288,6 +4354,11 @@ body.lap-open .nav-btn.nav-group::after{transform:rotate(180deg);}
   html.skala .stats{grid-template-columns:repeat(6,minmax(0,1fr));}
   html.skala .sc .ic{display:flex;}
 }
+
+/* ===== LAYOUT PENUH: konten mengikuti lebar layar (tidak lagi dibatasi 1200px & tidak di-center) ===== */
+.main-content .container{max-width:none; width:100%; margin:20px 0 30px; padding:0 24px; box-sizing:border-box;}
+.main-content .card{max-width:100%; box-sizing:border-box;}
+@media (max-width:640px){ .main-content .container{padding:0 12px; margin:16px 0;} }
 </style>
 <script>
 (function(){
