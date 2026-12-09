@@ -131,7 +131,7 @@ tr:nth-child(even) { background-color: #fcfdfe; }
 .peng-tab.on small{color:#cbd5e1}
 .peng-table th,.peng-table td{padding:8px 10px;font-size:13px;border:1px solid #e2e8f0;text-transform:none;letter-spacing:0}
 .peng-table th{text-align:center;background:#f1f5f9}
-.peng-table .num{text-align:right}
+.peng-table .num{text-align:center} .peng-table .num input{text-align:center}
 .peng-table .req-on{font-weight:bold;background:#fef9c3}
 .peng-table .peng-tot td{font-weight:bold;background:#f8fafc}
 @media (max-width: 900px){
@@ -3673,7 +3673,7 @@ function pengPrintHead(title) { return `<!DOCTYPE html><html><head><meta charset
     th { background: #e5e7eb; text-align: center; font-weight: bold; }
     thead { display: table-header-group; }
     tr { page-break-inside: avoid; }
-    .num { text-align: right; }
+    .num { text-align: center; }
     .req-on { font-weight: bold; background: #fef9c3; }
     .peng-tot td { font-weight: bold; background: #f3f4f6; }
     .signwrap { display: flex; justify-content: flex-end; margin-top: 18px; page-break-inside: avoid; }
