@@ -706,7 +706,13 @@ h2::before{background:#7c5cf5;}
 
       <!-- ================= PENGAJUAN PERMINTAAN BARANG (PER 2 BULAN) ================= -->
       <div id="pengajuan" class="tab-content">
+        <div id="pengRecView"><div class="card" id="pengRecCard"></div></div>
+        <div id="pengFormView" style="display:none;">
         <div class="card">
+          <div class="row" style="align-items:center; margin-bottom:6px;">
+            <button class="btn-small" style="background:#64748b" onclick="pengTampil('list')">&#8592; Kembali ke Record</button>
+            <span style="font-size:13px; color:#64748b;">Permintaan Baru &middot; <b>Simpan Record</b> atau <b>Cetak</b> akan otomatis masuk ke daftar record per kategori.</span>
+          </div>
           <h3 style="margin-top:0;">Pengajuan Permintaan Barang (Per 2 Bulan)</h3>
           <p style="font-size:13px; color:#64748b; margin-top:0;">Pemakaian actual dihitung otomatis dari <strong>Log Transaksi</strong> (barang keluar berstatus DONE) pada periode yang dipilih. Pemakaian per bulan = total / 2, minimal stok = persen x pemakaian per bulan, dan <strong>Permintaan = kebutuhan 2 bulan ke depan + minimal stok - sisa stok sekarang</strong>, dihitung untuk <strong>semua barang yang berpotensi kurang</strong>, termasuk yang statusnya masih Aman. Barang Habis / Reorder Limit selalu punya angka permintaan (bila perlu memakai Min Stok Master Data). Selain Produksi, tabel hanya menampilkan barang Habis, Reorder Limit, atau berpotensi shortage.</p>
           <div class="row">
@@ -719,6 +725,8 @@ h2::before{background:#7c5cf5;}
           <div class="row" style="align-items:center;">
             <button class="btn-small" style="background:#64748b" onclick="pengSetDefaultPeriode(true); renderPengajuan()">2 Bulan Terakhir</button>
             <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:#475569;"><input type="checkbox" id="pengSemua" style="width:auto; margin:0;" onchange="renderPengajuan()"> Tampilkan semua barang (termasuk yang aman)</label>
+            <button class="btn-small" style="background:#7c5cf5" onclick="pengSimpan(false)">Simpan Record Kategori Ini</button>
+            <button class="btn-small" style="background:#5b4be0" onclick="pengSimpan(true)">Simpan Semua Kategori</button>
             <button class="btn-small" style="background:#0284c7" onclick="pengCetak(false)">Cetak Kategori Ini (Landscape)</button>
             <button class="btn-small" style="background:#0f766e" onclick="pengCetak(true)">Cetak Semua Kategori</button>
             <button class="btn-small" style="background:#475569" onclick="pengDownloadExcel()">Download Excel</button>
@@ -728,11 +736,18 @@ h2::before{background:#7c5cf5;}
           <div style="overflow-x:auto; margin-top:6px;"><div id="pengTableWrap"></div></div>
           <p style="font-size:12px; color:#94a3b8; margin-top:10px;">Harga Satuan dan Keterangan bisa diisi langsung di tabel (tersimpan di browser ini) dan ikut tercetak. Barang dengan sisa stok minus otomatis diberi catatan pemakaian jatah min stok.</p>
         </div>
+        </div>
       </div>
 
       <!-- ================= LAPORAN PEMBELIAN KEBUTUHAN RUTIN ================= -->
       <div id="lappembelian" class="tab-content">
+        <div id="lapRecView"><div class="card" id="lapRecCard"></div></div>
+        <div id="lapFormView" style="display:none;">
         <div class="card">
+          <div class="row" style="align-items:center; margin-bottom:6px;">
+            <button class="btn-small" style="background:#64748b" onclick="lapTampil('list')">&#8592; Kembali ke Record</button>
+            <span style="font-size:13px; color:#64748b;">Laporan Baru &middot; <b>Simpan Record</b> atau <b>Cetak</b> akan otomatis masuk ke daftar record per periode.</span>
+          </div>
           <h3 id="lapJudul" style="margin-top:0;">Form Laporan Pembelian Kebutuhan Rutin</h3>
           <p style="font-size:13px; color:#64748b; margin-top:0;">Daftar barang dan <strong>estimasi</strong> diambil dari <strong>Pengajuan Permintaan</strong> (harga satuan diisi di sana). Isi <strong>Jml</strong> dan <strong>Harga</strong> pembelian <strong>actual</strong> langsung di tabel, atau download Excel lalu isi di Excel (Total, PPN, Total Belanja, dan Kurang/Lebih terhitung otomatis). Isian di tabel tersimpan di browser ini per periode.</p>
           <div class="row">
@@ -741,6 +756,8 @@ h2::before{background:#7c5cf5;}
             <div style="flex:0 0 160px;"><label style="font-size:12px; color:#475569;">Pajak (PPN)</label><select id="lapPajak" onchange="pajakPilihUser(this.value); renderLapBeli()"></select></div>
           </div>
           <div class="row" style="align-items:center;">
+            <button class="btn-small" style="background:#7c5cf5" onclick="lapSimpan(false)">Simpan Record Kategori Ini</button>
+            <button class="btn-small" style="background:#5b4be0" onclick="lapSimpan(true)">Simpan Semua Kategori</button>
             <button class="btn-small" style="background:#0284c7" onclick="lapCetak(false)">Cetak Kategori Ini (Landscape)</button>
             <button class="btn-small" style="background:#0f766e" onclick="lapCetak(true)">Cetak Semua Kategori</button>
             <button class="btn-small" style="background:#475569" onclick="lapExcel(false)">Download Excel (Kategori Ini)</button>
@@ -749,6 +766,7 @@ h2::before{background:#7c5cf5;}
           <div id="lapInfo" style="font-size:12px; color:#64748b; margin-top:10px;"></div>
           <div style="overflow-x:auto; margin-top:6px;"><div id="lapTableWrap"></div></div>
           <div id="lapSumWrap" style="margin-top:14px;"></div>
+        </div>
         </div>
       </div>
 
@@ -1011,13 +1029,17 @@ h2::before{background:#7c5cf5;}
 <div id="registerModal" class="modal">
   <div class="modal-content" id="registerBox">
     <button class="close-btn" onclick="closeRegisterModal()">Close</button>
-    <h3>Daftar Akun Baru</h3>
-    <p class="reg-sub">Akun akan aktif setelah disetujui oleh admin.</p>
+    <div class="login-header">
+      <img id="regLogoImg" src="" alt="Logo Perusahaan">
+      <h2>Daftar Akun Baru</h2>
+      <p>Akun akan aktif setelah disetujui oleh admin.</p>
+    </div>
     <div class="input-group"><label>Nama Lengkap *</label><input id="regNama" placeholder="Nama karyawan"></div>
     <div class="input-group"><label>Username *</label><input id="regUsername" placeholder="Contoh: budi.setiawan" autocapitalize="none"></div>
     <div class="input-group"><label>Password *</label><input id="regPass" type="password" placeholder="Minimal 4 karakter"></div>
     <div class="input-group"><label>Ulangi Password *</label><input id="regPass2" type="password" placeholder="Ulangi password"></div>
     <button class="reg-submit" onclick="submitRegister()">Kirim Pendaftaran</button>
+    <div class="login-register">Sudah punya akun? <a onclick="closeRegisterModal()">Masuk</a></div>
   </div>
 </div>
 <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="onAvatarFileChosen(this)">
@@ -1545,6 +1567,8 @@ function hapusLoginBackground() {
 // ----- Daftar Akun (pendaftaran mandiri, perlu persetujuan admin) -----
 function openRegisterModal() {
   ['regNama', 'regUsername', 'regPass', 'regPass2'].forEach(id => { document.getElementById(id).value = ""; });
+  const li = document.getElementById('companyLogoLoginImg'), ri = document.getElementById('regLogoImg');
+  if(li && ri) { ri.src = li.src; ri.style.display = getComputedStyle(li).display; }
   const ov = document.getElementById('loginOverlay'), top = ov.scrollTop;
   ov.style.overflow = 'hidden';           // kunci: kotak login tidak bisa tergeser / ter-scroll
   ov.scrollTop = top; ov._lockTop = top;
@@ -1654,8 +1678,8 @@ function switchTabInstant(id, btnEl) {
   }
   const titleEl = document.getElementById("topbarTitle");
   if (titleEl) titleEl.innerText = id === "lappembelian" ? lapJudul(lapAktif) : (TAB_TITLES[id] || "");
-  if (id === "lappembelian" && typeof renderLapBeli === "function") renderLapBeli();
-  if (id === "pengajuan" && typeof renderPengajuan === "function") renderPengajuan();
+  if (id === "lappembelian" && typeof renderLapBeli === "function") { lapTampil('list'); renderLapBeli(); }
+  if (id === "pengajuan" && typeof renderPengajuan === "function") { pengTampil('list'); renderPengajuan(); }
   if (id === "akun" && typeof pajakRenderAdmin === "function") pajakRenderAdmin();
   const ft = document.getElementById("filterToggle");
   if (ft) ft.style.display = id === "dashboard" ? "" : "none";
@@ -3794,6 +3818,7 @@ function renderPengajuan() {
     (d.lainnya.length ? `Lainnya = <strong>${esc(d.lainnya.join(', '))}</strong> &middot; ` : '') +
     `${d.rows.length} barang ditampilkan, ${d.itemDiajukan} perlu diajukan.`;
   wrap.innerHTML = pengTableHtml(d, 'screen');
+  if(pengView === 'list') renderPengRecords();
 }
 
 function pengPilih(prefix) { pengAktif = prefix; renderPengajuan(); }
@@ -3815,7 +3840,12 @@ function pengCetak(semua) {
     sections.push(d);
   });
   if(sections.length === 0 || (!semua && sections[0].rows.length === 0)) return alert("Tidak ada barang yang perlu dicetak pada periode ini.");
+  sections.forEach(d => recSimpan('perm', d, opt, 'Tercetak'));
+  showDoneMessage(`${sections.length} record permintaan tersimpan (Tercetak).`);
+  pengCetakSections(sections, opt);
+}
 
+function pengCetakSections(sections, opt) {
   const logo = (MEMORY.settings && MEMORY.settings.logoDataUrl) ? `<img src="${MEMORY.settings.logoDataUrl}" style="height:46px;">` : "";
   const tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
   const body = sections.map((d, idx) => `
@@ -4017,6 +4047,7 @@ function renderLapBeli() {
   document.getElementById('lapInfo').innerHTML = `Periode laporan: <strong>${esc(pengPeriodeLabel(opt))}</strong> &middot; Pajak: <strong>${opt.pajak ? 'PPN ' + opt.pajak + '%' : 'Tanpa Pajak'}</strong> &middot; ${d.rows.length} barang. Persen minimal stok &amp; filter line mengikuti menu Pengajuan Permintaan.`;
   wrap.innerHTML = lapTableHtml(d, 'screen');
   document.getElementById('lapSumWrap').innerHTML = lapSummaryHtml(d);
+  if(lapView === 'list') renderLapRecords();
 }
 
 function pengDokFoot(i, n) {
@@ -4030,6 +4061,12 @@ function lapCetak(semua) {
   const prefixes = semua ? LAP_KAT : [lapAktif];
   const sections = prefixes.map(p => lapHitung(p, opt)).filter(d => !semua || d.rows.length > 0);
   if(sections.length === 0 || sections[0].rows.length === 0) return alert("Tidak ada barang untuk dicetak pada periode ini.");
+  sections.forEach(d => recSimpan('lap', d, opt, 'Tercetak'));
+  showDoneMessage(`${sections.length} record laporan tersimpan (Tercetak).`);
+  lapCetakSections(sections, opt);
+}
+
+function lapCetakSections(sections, opt) {
   const logo = (MEMORY.settings && MEMORY.settings.logoDataUrl) ? `<img src="${MEMORY.settings.logoDataUrl}" style="height:46px;">` : "";
   const tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
   const body = sections.map((d, idx) => `
@@ -4061,6 +4098,212 @@ function lapCetak(semua) {
   win.focus();
   setTimeout(() => { try { pengPasHalaman(win.document); win.print(); } catch(e) {} }, 600);
 }
+
+
+// =====================================================================
+// RECORD PERMINTAAN & LAPORAN PEMBELIAN
+// Setiap kali disimpan / dicetak, hasilnya jadi satu record per kategori + periode (snapshot angka saat itu).
+// Disimpan di browser (localStorage) + disinkronkan ke sheet "records" di Google Sheet (Code_FIXED_5: simpanRecord, hapusRecord, getRecords).
+// =====================================================================
+const REC_KEY = { perm: 'recordPermintaanV1', lap: 'recordLaporanV1' };
+let RECS = { perm: [], lap: [] }, recLoaded = false;
+let pengView = 'list', lapView = 'list', pengRecFilter = 'ALL', lapRecSemua = false;
+
+function recLoad() {
+  if(recLoaded) return;
+  ['perm', 'lap'].forEach(t => { try { RECS[t] = JSON.parse(localStorage.getItem(REC_KEY[t]) || '[]') || []; } catch(e) { RECS[t] = []; } });
+  recLoaded = true;
+}
+function recPersist(t) { try { localStorage.setItem(REC_KEY[t], JSON.stringify(RECS[t])); } catch(e) { alert('Penyimpanan browser penuh, record tidak bisa disimpan di browser ini.'); } }
+
+// ----- sinkronisasi ke Google Sheet (sheet "records" di Apps Script: simpanRecord / hapusRecord / getRecords) -----
+let recStatusTxt = '', recSyncBusy = false;
+function recStatusSet(txt) { recStatusTxt = txt; renderPengRecords(); renderLapRecords(); }
+function recPendingDel() { try { return JSON.parse(localStorage.getItem('recPendingDel') || '[]') || []; } catch(e) { return []; } }
+function recPendingSet(a) { try { localStorage.setItem('recPendingDel', JSON.stringify(a)); } catch(e) {} }
+function recPendingRemove(id) { recPendingSet(recPendingDel().filter(x => x.id !== id)); }
+function recKirim(r) {
+  const payload = { id: r.id, tipe: r.tipe, diubah: r.diubah, json: JSON.stringify(r, (k, v) => k === 'sync' ? undefined : v) };
+  return postCloud('simpanRecord', payload).then(() => { r.sync = true; recPersist(r.tipe); });
+}
+function recSinkron() {
+  if(recSyncBusy) return;
+  recSyncBusy = true; recLoad();
+  let since = ''; try { since = localStorage.getItem('recSyncTs') || ''; } catch(e) {}
+  fetch(`${BASE_CLOUD_URL}?target=getRecords&since=${encodeURIComponent(since)}`)
+    .then(r => r.json())
+    .then(res => {
+      if(!res || res.status !== 'SUCCESS') throw new Error((res && res.message) || 'Backend belum mendukung record (pasang Code_FIXED_5 lalu Deploy ulang)');
+      const hapusLokal = recPendingDel();
+      let maxTs = since;
+      (res.data || []).forEach(it => {
+        if(it.ts && it.ts > maxTs) maxTs = it.ts;
+        const t = it.tipe; if(!RECS[t]) return;
+        const i = RECS[t].findIndex(x => x.id === it.id);
+        if(it.hapus) { if(i >= 0) RECS[t].splice(i, 1); return; }
+        if(!it.rec || hapusLokal.some(x => x.id === it.id)) return;
+        it.rec.sync = true;
+        if(i < 0) RECS[t].push(it.rec);
+        else if(String(it.rec.diubah || '') > String(RECS[t][i].diubah || '')) RECS[t][i] = it.rec;
+      });
+      ['perm', 'lap'].forEach(recPersist);
+      try { localStorage.setItem('recSyncTs', maxTs); } catch(e) {}
+      // kirim yang belum sampai ke cloud (termasuk record lama yang hanya ada di browser ini)
+      const jobs = [];
+      ['perm', 'lap'].forEach(t => RECS[t].forEach(r => { if(!r.sync) jobs.push(recKirim(r)); }));
+      recPendingDel().forEach(x => jobs.push(postCloud('hapusRecord', x).then(() => recPendingRemove(x.id))));
+      return Promise.all(jobs);
+    })
+    .then(() => { recSyncBusy = false; recStatusSet('&#10003; Tersinkron dengan Google Sheet'); })
+    .catch(err => { recSyncBusy = false; recStatusSet('&#9888; Belum tersinkron ke cloud: ' + esc(err.message)); });
+}
+function recNomor(tipe, prefix, opt) {
+  const ym = String(opt.sampai || '').slice(0, 7).replace('-', '');
+  const n = RECS[tipe].filter(x => x.prefix === prefix && String(x.opt.sampai || '').slice(0, 7).replace('-', '') === ym).length + 1;
+  return `${tipe === 'perm' ? 'RQ' : 'LP'}-${prefix}-${ym}-${String(n).padStart(3, '0')}`;
+}
+// Simpan satu kategori sebagai record. Kategori + periode (+ line) yang sama diperbarui, bukan dobel.
+function recSimpan(tipe, d, opt, status) {
+  recLoad();
+  const list = RECS[tipe], now = new Date().toISOString();
+  let r = list.find(x => x.prefix === d.prefix && x.opt.dari === opt.dari && x.opt.sampai === opt.sampai && (x.opt.line || '') === (opt.line || ''));
+  if(!r) {
+    r = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipe, prefix: d.prefix, dibuat: now, oleh: currentActiveName || '' };
+    r.nomor = recNomor(tipe, d.prefix, opt);
+    list.push(r);
+  }
+  r.label = lapLabel(d.prefix);
+  r.opt = JSON.parse(JSON.stringify(opt));
+  r.periode = pengPeriodeLabel(opt);
+  r.d = JSON.parse(JSON.stringify(d));
+  r.diubah = now; r.status = status;
+  if(status === 'Tercetak') r.dicetak = now;
+  r.sync = false; recPersist(tipe);
+  recKirim(r).then(() => recStatusSet('&#10003; Tersinkron dengan Google Sheet')).catch(err => recStatusSet('&#9888; Belum terkirim ke cloud: ' + esc(err.message)));
+  return r;
+}
+function recHapus(tipe, id) {
+  if(currentRole !== 'admin') return alert('Hanya admin yang boleh menghapus record.');
+  recLoad();
+  const r = RECS[tipe].find(x => x.id === id); if(!r) return;
+  if(!confirm(`Hapus record ${r.nomor} (${r.label} - ${r.periode})?`)) return;
+  RECS[tipe] = RECS[tipe].filter(x => x.id !== id);
+  recPersist(tipe);
+  const x = { id, tipe, diubah: new Date().toISOString() };
+  recPendingSet(recPendingDel().concat([x]));
+  postCloud('hapusRecord', x).then(() => { recPendingRemove(id); recStatusSet('&#10003; Tersinkron dengan Google Sheet'); }).catch(err => recStatusSet('&#9888; Penghapusan belum terkirim ke cloud: ' + esc(err.message)));
+  recTutup(); tipe === 'perm' ? renderPengRecords() : renderLapRecords();
+}
+function recTgl(iso) { if(!iso) return '-'; const d = new Date(iso); return isNaN(d) ? '-' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); }
+function recBadge(st) { return `<span class="rec-badge ${st === 'Tercetak' ? 'cetak' : 'simpan'}">${esc(st || 'Tersimpan')}</span>`; }
+
+// ----- modal lihat record -----
+function recTutup() { const m = document.getElementById('recModal'); if(m) m.remove(); }
+function recLihat(tipe, id) {
+  recLoad();
+  const r = RECS[tipe].find(x => x.id === id); if(!r) return;
+  recTutup();
+  const isP = tipe === 'perm';
+  const tabel = isP ? pengTableHtml(r.d, 'print') : lapTableHtml(r.d, 'print') + `<div style="margin-top:12px;">${lapSummaryHtml(r.d)}</div>`;
+  const m = document.createElement('div'); m.id = 'recModal'; m.className = 'rec-modal';
+  m.onclick = e => { if(e.target === m) recTutup(); };
+  m.innerHTML = `<div class="rec-box">
+    <div class="rec-head"><div><h3>${esc(r.nomor)}</h3>
+      <div class="rec-sub">${esc(isP ? 'Permintaan Pembelian' : 'Laporan Pembelian')} &middot; <b>${esc(r.label)}</b> &middot; Periode <b>${esc(r.periode)}</b> &middot; ${recBadge(r.status)}</div>
+      <div class="rec-sub">Pemakaian ${pengIdDateLong(r.opt.dari)} - ${pengIdDateLong(r.opt.sampai)} &middot; ${r.opt.line ? 'Line ' + esc(r.opt.line) + ' &middot; ' : ''}Pajak ${r.opt.pajak ? 'PPN ' + r.opt.pajak + '%' : 'tanpa pajak'} &middot; Dibuat ${recTgl(r.dibuat)}${r.oleh ? ' oleh ' + esc(r.oleh) : ''}${r.dicetak ? ' &middot; Dicetak ' + recTgl(r.dicetak) : ''}</div></div>
+      <div class="rec-act"><button class="btn-small" style="background:#0284c7" onclick="recCetakUlang('${tipe}','${r.id}')">Cetak Ulang</button>
+      ${currentRole === 'admin' ? `<button class="btn-small" style="background:#e11d48" onclick="recHapus('${tipe}','${r.id}')">Hapus</button>` : ''}
+      <button class="btn-small" style="background:#64748b" onclick="recTutup()">Tutup</button></div></div>
+    <div class="rec-body">${tabel}</div></div>`;
+  document.body.appendChild(m);
+}
+function recCetakUlang(tipe, id) {
+  const r = RECS[tipe].find(x => x.id === id); if(!r) return;
+  r.status = 'Tercetak'; r.dicetak = new Date().toISOString(); r.diubah = r.dicetak;
+  r.sync = false; recPersist(tipe); recKirim(r).catch(() => {});
+  tipe === 'perm' ? pengCetakSections([r.d], r.opt) : lapCetakSections([r.d], r.opt);
+  tipe === 'perm' ? renderPengRecords() : renderLapRecords();
+}
+
+// ----- Permintaan: daftar record -----
+function pengTampil(v) {
+  pengView = v;
+  const a = document.getElementById('pengRecView'), b = document.getElementById('pengFormView'); if(!a || !b) return;
+  a.style.display = v === 'list' ? '' : 'none'; b.style.display = v === 'form' ? '' : 'none';
+  if(v === 'list') { renderPengRecords(); recSinkron(); } else renderPengajuan();
+}
+function pengSimpan(semua) {
+  const opt = pengOpsiDariForm();
+  const prefixes = semua ? pengKategoriList().map(k => k.prefix) : [pengAktif];
+  let n = 0;
+  prefixes.forEach(p => { const d = pengHitung(p, opt); if(d.rows.length === 0) return; recSimpan('perm', d, opt, 'Tersimpan'); n++; });
+  if(!n) return alert('Tidak ada barang pada periode ini untuk disimpan.');
+  showDoneMessage(`${n} record permintaan tersimpan.`);
+  pengTampil('list');
+}
+function pengRecFilterSet(p) { pengRecFilter = p; renderPengRecords(); }
+function recTotalHtml(r) { const pj = r.opt.pajak || 0; return NF(pj ? pajakHitung(r.d.grandTotal, pj).total2 : r.d.grandTotal); }
+function renderPengRecords() {
+  const box = document.getElementById('pengRecCard'); if(!box) return;
+  recLoad();
+  const kats = pengKategoriList();
+  const sem = RECS.perm;
+  const list = sem.filter(r => pengRecFilter === 'ALL' || r.prefix === pengRecFilter).sort((a, b) => String(b.diubah || '').localeCompare(String(a.diubah || '')));
+  const tabs = [`<button class="peng-tab ${pengRecFilter === 'ALL' ? 'on' : ''}" onclick="pengRecFilterSet('ALL')">Semua <small>(${sem.length})</small></button>`]
+    .concat(kats.map(k => `<button class="peng-tab ${pengRecFilter === k.prefix ? 'on' : ''}" onclick="pengRecFilterSet('${k.prefix}')">${esc(k.label)} <small>(${sem.filter(r => r.prefix === k.prefix).length})</small></button>`)).join('');
+  const rows = list.map((r, i) => `<tr>
+    <td>${i + 1}</td><td style="white-space:nowrap"><b>${esc(r.nomor)}</b></td><td>${esc(r.label)}</td><td>${esc(r.periode)}</td>
+    <td class="c">${r.d.itemDiajukan}</td><td class="c">Rp ${recTotalHtml(r)}</td><td class="c">${recBadge(r.status)}</td>
+    <td>${recTgl(r.diubah)}<br><small>${esc(r.oleh || '')}</small></td>
+    <td class="c" style="white-space:nowrap"><button class="btn-small" style="background:#5b4be0" onclick="recLihat('perm','${r.id}')">Lihat</button>
+      <button class="btn-small" style="background:#0284c7" onclick="recCetakUlang('perm','${r.id}')">Cetak</button>
+      ${currentRole === 'admin' ? `<button class="btn-small" style="background:#e11d48" onclick="recHapus('perm','${r.id}')">Hapus</button>` : ''}</td></tr>`).join('');
+  box.innerHTML = `<div class="rec-top"><div><h3 style="margin:0;">Record Pengajuan Permintaan Barang</h3>
+    <div style="font-size:13px; color:#64748b; margin-top:4px;">Riwayat permintaan per kategori dan periode. Record terbentuk otomatis saat disimpan atau dicetak.</div><div class="rec-sync">${recStatusTxt || 'Menyinkronkan dengan Google Sheet...'}</div></div>
+    <button class="btn-small rec-new" onclick="pengBuatBaru()">+ Buat Permintaan Baru</button></div>
+    <div class="peng-tabs" style="margin-top:14px;">${tabs}</div>
+    <div style="overflow-x:auto; margin-top:10px;"><table class="rec-table"><thead><tr><th>No</th><th>No. Dokumen</th><th>Kategori</th><th>Periode</th><th>Item Diajukan</th><th>Total Estimasi</th><th>Status</th><th>Terakhir Diubah</th><th>Aksi</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:30px;">Belum ada record. Klik <b>+ Buat Permintaan Baru</b> untuk membuat permintaan pertama.</td></tr>'}</tbody></table></div>`;
+}
+function pengBuatBaru() { if(pengRecFilter !== 'ALL') pengAktif = pengRecFilter; pengTampil('form'); }
+
+// ----- Laporan Pembelian: daftar record (per periode) -----
+function lapTampil(v) {
+  lapView = v;
+  const a = document.getElementById('lapRecView'), b = document.getElementById('lapFormView'); if(!a || !b) return;
+  a.style.display = v === 'list' ? '' : 'none'; b.style.display = v === 'form' ? '' : 'none';
+  if(v === 'list') { renderLapRecords(); recSinkron(); } else renderLapBeli();
+}
+function lapSimpan(semua) {
+  const opt = lapOpt();
+  const prefixes = semua ? LAP_KAT : [lapAktif];
+  let n = 0;
+  prefixes.forEach(p => { const d = lapHitung(p, opt); if(d.rows.length === 0) return; recSimpan('lap', d, opt, 'Tersimpan'); n++; });
+  if(!n) return alert('Tidak ada barang pada periode ini untuk disimpan.');
+  showDoneMessage(`${n} record laporan tersimpan.`);
+  lapTampil('list');
+}
+function lapRecSemuaSet(v) { lapRecSemua = !!v; renderLapRecords(); }
+function renderLapRecords() {
+  const box = document.getElementById('lapRecCard'); if(!box) return;
+  recLoad();
+  const list = RECS.lap.filter(r => lapRecSemua || r.prefix === lapAktif).sort((a, b) => String(b.opt.sampai || '').localeCompare(String(a.opt.sampai || '')) || String(b.diubah || '').localeCompare(String(a.diubah || '')));
+  const rows = list.map((r, i) => `<tr>
+    <td>${i + 1}</td><td style="white-space:nowrap"><b>${esc(r.nomor)}</b></td><td>${esc(r.label)}</td><td>${esc(r.periode)}</td>
+    <td class="c">${r.d.rows.length}</td><td class="c">Rp ${NF(r.d.lap.diterima)}</td><td class="c">Rp ${NF(r.d.lap.belanja)}</td>
+    <td class="c" style="${r.d.lap.selisih < 0 ? 'color:#dc2626;font-weight:700;' : ''}">${r.d.lap.selisih < 0 ? '-' : ''}Rp ${NF(Math.abs(r.d.lap.selisih))}</td>
+    <td class="c">${recBadge(r.status)}</td><td>${recTgl(r.diubah)}<br><small>${esc(r.oleh || '')}</small></td>
+    <td class="c" style="white-space:nowrap"><button class="btn-small" style="background:#5b4be0" onclick="recLihat('lap','${r.id}')">Lihat</button>
+      <button class="btn-small" style="background:#0284c7" onclick="recCetakUlang('lap','${r.id}')">Cetak</button>
+      ${currentRole === 'admin' ? `<button class="btn-small" style="background:#e11d48" onclick="recHapus('lap','${r.id}')">Hapus</button>` : ''}</td></tr>`).join('');
+  box.innerHTML = `<div class="rec-top"><div><h3 style="margin:0;">Record ${esc(lapJudul(lapAktif))}</h3>
+    <div style="font-size:13px; color:#64748b; margin-top:4px;">Riwayat laporan pembelian per periode. Record terbentuk otomatis saat disimpan atau dicetak.</div><div class="rec-sync">${recStatusTxt || 'Menyinkronkan dengan Google Sheet...'}</div></div>
+    <button class="btn-small rec-new" onclick="lapBuatBaru()">+ Buat Laporan Baru</button></div>
+    <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:#475569; margin-top:12px;"><input type="checkbox" style="width:auto; margin:0;" ${lapRecSemua ? 'checked' : ''} onchange="lapRecSemuaSet(this.checked)"> Tampilkan semua kategori</label>
+    <div style="overflow-x:auto; margin-top:10px;"><table class="rec-table"><thead><tr><th>No</th><th>No. Dokumen</th><th>Kategori</th><th>Periode</th><th>Jumlah Item</th><th>Uang Diterima</th><th>Total Belanja</th><th>Kurang/Lebih</th><th>Status</th><th>Terakhir Diubah</th><th>Aksi</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="11" style="text-align:center; color:#94a3b8; padding:30px;">Belum ada record untuk kategori ini. Klik <b>+ Buat Laporan Baru</b> untuk membuat laporan pertama.</td></tr>'}</tbody></table></div>`;
+}
+function lapBuatBaru() { lapTampil('form'); }
 
 // Gaya Excel Laporan Pembelian: border, header berwarna (Estimasi biru, Actual hijau), kolom isian actual
 // berwarna kuning muda, total tebal, kotak tanda tangan - mengikuti format form FRM-HG-01-02.
@@ -4410,18 +4653,35 @@ body.lap-open .nav-btn.nav-group::after{transform:rotate(180deg);}
 @media (max-width:640px){ .main-content .container{padding:0 12px; margin:16px 0;} }
 /* ===== LOGIN & DAFTAR AKUN: ukuran sama, huruf +30%, posisi terkunci ===== */
 #loginOverlay{scrollbar-gutter:stable;}
-#registerModal{overscroll-behavior:contain;}
-#registerBox{width:616px; max-width:100%; max-height:94vh; padding:56px; border-radius:34px; box-sizing:border-box; box-shadow:0 25px 50px -12px rgba(0,0,0,.35);}
-#registerBox h3{margin:0 0 4px; color:#4a7fec; font-size:30px; font-weight:800;}
-#registerBox .reg-sub{font-size:17px; color:#64748b; margin:0 0 22px;}
-#registerBox .close-btn{font-size:17px; padding:9px 18px; border-radius:10px;}
-#registerBox .input-group{margin-bottom:12px;}
-#registerBox .input-group label{display:block; margin-bottom:4px; font-size:17px; font-weight:700; color:#334155;}
-#registerBox input{background:#eef2f9; border:1px solid #fff; border-radius:20px; padding:18px 22px; font-size:20px; color:#0f172a; box-shadow:inset 3px 3px 8px rgba(148,163,184,.35), inset -3px -3px 8px #fff;}
+#registerModal{overscroll-behavior:contain; overflow-y:auto; scrollbar-gutter:stable;}
+#registerBox{position:relative; margin:auto; background:#fff; width:616px; max-width:100%; max-height:none; overflow:visible; padding:56px; border-radius:34px; box-sizing:border-box; box-shadow:0 25px 50px -12px rgba(0,0,0,.3);}
+#registerBox .close-btn{position:absolute; top:24px; right:28px; float:none; font-size:15px; padding:7px 14px; border-radius:10px;}
+#registerBox .input-group label{display:block; margin-bottom:3px; font-size:17px;}
+#registerBox .input-group{margin-bottom:8px;}
+#registerBox input{background:#eef2f9; border:1px solid #fff; border-radius:20px; padding:18px 22px; font-size:20px; color:#0f172a;
+  box-shadow:6px 6px 14px rgba(148,163,184,.45), -6px -6px 14px #fff, inset 1px 1px 2px rgba(255,255,255,.9);}
 #registerBox input::placeholder{color:#94a3b8;}
-#registerBox input:focus{border-color:#d3dcf0; outline:none; box-shadow:inset 4px 4px 9px rgba(148,163,184,.5), inset -4px -4px 9px #fff, 0 0 0 3px rgba(74,127,236,.18);}
-#registerBox .reg-submit{width:100%; padding:17px; margin-top:14px; font-size:21px; font-weight:700; border-radius:20px; background:#4a7fec !important; box-shadow:0 8px 18px rgba(74,127,236,.35), inset 0 1px 0 rgba(255,255,255,.35);}
-@media (max-width:640px){ #registerBox{padding:28px 22px;} }
+#registerBox input:focus{border-color:#d3dcf0; box-shadow:inset 4px 4px 9px rgba(148,163,184,.5), inset -4px -4px 9px #fff, 0 0 0 3px rgba(74,127,236,.18);}
+#registerBox .reg-submit{width:100%; padding:17px; font-size:21px; font-weight:600; margin-top:20px; border-radius:20px; background:#4a7fec !important; box-shadow:0 8px 18px rgba(74,127,236,.35), inset 0 1px 0 rgba(255,255,255,.35);}
+@media (max-width:640px){ #registerBox{padding:30px 24px;} }
+/* ===== RECORD PERMINTAAN & LAPORAN ===== */
+.rec-sync{font-size:12px; color:#64748b; margin-top:3px;}
+.rec-top{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+.rec-new{background:linear-gradient(135deg,#8b6cf7,#5b4be0) !important; padding:11px 20px; font-size:14px; border-radius:12px; box-shadow:0 8px 18px rgba(91,75,224,.3);}
+.rec-table{width:100%; border-collapse:collapse; font-size:13px;}
+.rec-table th{background:#f1f5f9; color:#334155; padding:10px 8px; text-align:center; border-bottom:2px solid #e2e8f0; white-space:nowrap;}
+.rec-table td{padding:10px 8px; border-bottom:1px solid #eef2f7; vertical-align:middle;}
+.rec-table td.c{text-align:center;} .rec-table small{color:#94a3b8;}
+.rec-table tbody tr:hover{background:#faf9ff;}
+.rec-badge{display:inline-block; padding:4px 12px; border-radius:99px; font-size:12px; font-weight:700;}
+.rec-badge.cetak{background:#dcfce7; color:#15803d;} .rec-badge.simpan{background:#ede9fe; color:#5b4be0;}
+.rec-modal{position:fixed; inset:0; background:rgba(15,23,42,.55); backdrop-filter:blur(3px); z-index:3000; display:flex; align-items:center; justify-content:center; padding:20px;}
+.rec-box{background:#fff; border-radius:20px; width:min(1400px,100%); max-height:92vh; display:flex; flex-direction:column; box-shadow:0 25px 50px -12px rgba(0,0,0,.4);}
+.rec-head{display:flex; justify-content:space-between; gap:16px; padding:18px 22px; border-bottom:1px solid #e2e8f0; flex-wrap:wrap;}
+.rec-head h3{margin:0 0 4px;} .rec-sub{font-size:13px; color:#64748b; margin-top:3px;}
+.rec-act{display:flex; gap:8px; align-items:flex-start;}
+.rec-body{padding:18px 22px; overflow:auto;}
+
 /* ===== DASHBOARD: tulisan legend / tabel / score card lebih besar (+30%) ===== */
 .mv-scroll{flex:1; min-width:0; overflow-x:auto; overflow-y:hidden; cursor:grab; user-select:none; scrollbar-width:thin; scrollbar-color:#b9aef5 #ece9fb;}
 .mv-scroll.drag{cursor:grabbing;}
