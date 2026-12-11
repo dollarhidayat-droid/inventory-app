@@ -923,6 +923,7 @@ h2::before{background:#7c5cf5;}
       <button id="btnEksekusiSelesai" class="btn-success btn-small" disabled>SELESAI & SERAHKAN BARANG (PROSES DONE)</button>
       <button id="btnBatalkanSpb" class="btn-danger btn-small" style="display:none;" onclick="batalkanSpb()">BATALKAN FPB (CANCEL)</button>
       <button id="btnPrintSpb" class="btn-small" style="background:#0284c7; display:none;" onclick="printSpbDetail()">Print FPB</button>
+      <button id="btnReprintThermal" class="btn-small" style="background:#7c3aed; display:none;" onclick="cetakUlangStrukThermal()" title="Cetak ulang struk langsung ke printer thermal Bluetooth">Cetak Ulang Struk (Thermal)</button>
       <button id="btnPrintPreviewSpb" class="btn-small" style="background:#64748b; display:none;" onclick="printSpbDetailPreview()">Print Preview</button>
     </div>
     <p id="checkHint" style="font-size:12px; color:#ef4444; font-weight: 600;">*Seluruh item aktif wajib dicentang untuk menyerahkan barang!</p>
@@ -1125,10 +1126,13 @@ async function connectBluetoothPrinter() {
 
 async function bindPrinterDevice(device) {
   btPrinterDevice = device;
-  device.addEventListener('gattserverdisconnected', () => {
-    btPrinterCharacteristic = null;
-    updatePrinterStatusUI();
-  });
+  if (!device._fpbDiscListener) {
+    device._fpbDiscListener = true;
+    device.addEventListener('gattserverdisconnected', () => {
+      btPrinterCharacteristic = null;
+      updatePrinterStatusUI();
+    });
+  }
   const server = await device.gatt.connect();
   const service = await server.getPrimaryService(PRINTER_SERVICE_UUID);
   const characteristic = await service.getCharacteristic(PRINTER_CHAR_UUID);
@@ -1163,6 +1167,67 @@ async function tryAutoReconnectPrinter() {
   } catch (e) {
     // Diam saja jika gagal auto-reconnect; user tinggal klik "Hubungkan Printer Bluetooth" manual.
   }
+}
+
+function isPrinterConnected() {
+  return !!(btPrinterCharacteristic && btPrinterDevice && btPrinterDevice.gatt && btPrinterDevice.gatt.connected);
+}
+
+// Batasi waktu tunggu supaya tidak "hang" kalau printer mati / di luar jangkauan
+function withTimeout(promise, ms, msg) {
+  return Promise.race([
+    promise,
+    new Promise((_, rej) => setTimeout(() => rej(new Error(msg || 'Timeout')), ms))
+  ]);
+}
+
+// Pastikan printer thermal tersambung sebelum mencetak.
+// Urutan: (1) sambung ulang ke printer terakhir di sesi ini, (2) sambung ulang ke printer
+// yang sudah pernah diberi izin (tanpa dialog), (3) jika allowChooser=true, buka dialog pilih printer.
+// Ini yang membuat cetak ulang tetap ke thermal walaupun koneksi BLE sempat putus (printer sleep / halaman di-refresh).
+async function ensurePrinterConnected(allowChooser) {
+  if (isPrinterConnected()) return true;
+  if (!navigator.bluetooth) return false;
+
+  // (1) perangkat terakhir yang dipakai di sesi ini
+  if (btPrinterDevice) {
+    try {
+      await withTimeout(bindPrinterDevice(btPrinterDevice), 8000, 'Printer tidak merespons');
+      if (isPrinterConnected()) return true;
+    } catch (e) {}
+  }
+
+  // (2) perangkat yang sudah pernah diizinkan sebelumnya (tanpa dialog)
+  if (navigator.bluetooth.getDevices) {
+    try {
+      const known = await navigator.bluetooth.getDevices();
+      for (const dev of known) {
+        if (btPrinterDevice && dev.id === btPrinterDevice.id) continue;
+        try {
+          await withTimeout(bindPrinterDevice(dev), 8000, 'Printer tidak merespons');
+          if (isPrinterConnected()) return true;
+        } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  // (3) minta user pilih printer
+  if (allowChooser) {
+    try {
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [PRINTER_SERVICE_UUID, '49535343-fe7d-4ae5-8fa9-9fafd205e455', '000018f0-0000-1000-8000-00805f9b34fb']
+      });
+      await bindPrinterDevice(device);
+      return isPrinterConnected();
+    } catch (e) {
+      if (e.name === 'SecurityError') {
+        alert('Printer belum terhubung. Klik status printer di pojok kanan atas untuk menghubungkan, lalu klik "Cetak Ulang Struk (Thermal)" lagi.');
+      }
+      return false;
+    }
+  }
+  return false;
 }
 
 // Konversi logo perusahaan (data URL dari cloud, sama untuk semua user) menjadi bitmap ESC/POS
@@ -1224,7 +1289,7 @@ function buildLogoBitmap() {
 }
 
 // Encoder ESC/POS sederhana untuk kertas 58mm (32 karakter per baris umumnya)
-async function buildEscPosReceipt({ noSpb, line, pic, items, tglCetak, fontSize, includeLogo }) {
+async function buildEscPosReceipt({ noSpb, line, pic, items, tglCetak, fontSize, includeLogo, reprint }) {
   const enc = new TextEncoder();
   const chunks = [];
   const push = (arr) => chunks.push(arr);
@@ -1258,6 +1323,11 @@ async function buildEscPosReceipt({ noSpb, line, pic, items, tglCetak, fontSize,
   push(BOLD_OFF);
   push(SIZE_NORMAL);
   push(enc.encode('Formulir Permintaan Barang\n'));
+  if (reprint) {
+    push(BOLD_ON);
+    push(enc.encode('*** CETAK ULANG ***\n'));
+    push(BOLD_OFF);
+  }
   push(enc.encode('--------------------------------\n'));
   push(ALIGN_LEFT);
   push(SIZE_BODY);
@@ -2664,6 +2734,7 @@ function openSpbDetailModal(noSpb) {
   const bBatal = document.getElementById("btnBatalkanSpb");
   const bPrint = document.getElementById("btnPrintSpb");
   const bPrintPreview = document.getElementById("btnPrintPreviewSpb");
+  const bReprint = document.getElementById("btnReprintThermal");
   const hint = document.getElementById("checkHint");
   const badgeModal = document.getElementById("mdStatusBadge");
   badgeModal.innerHTML = matchSpb.status === "DONE" ? `<span class="badge-done">DONE</span>`
@@ -2699,18 +2770,21 @@ function openSpbDetailModal(noSpb) {
     bBatal.style.display = "none";
     bPrint.style.display = "inline-flex";
     bPrintPreview.style.display = "inline-flex";
+    bReprint.style.display = "inline-flex";
     hint.style.display = "none";
   } else if (matchSpb.status === "CANCEL") {
     bSelesai.style.display = "none";
     bBatal.style.display = "none";
     bPrint.style.display = "none";
     bPrintPreview.style.display = "none";
+    bReprint.style.display = "none";
     hint.style.display = "none";
   } else {
     bSelesai.style.display = "inline-flex";
     bBatal.style.display = "inline-flex";
     bPrint.style.display = "none";
     bPrintPreview.style.display = "none";
+    bReprint.style.display = "none";
     hint.style.display = "block";
   }
 
@@ -2745,6 +2819,7 @@ document.getElementById("btnEksekusiSelesai").onclick = function() {
       document.getElementById("btnBatalkanSpb").style.display = "none";
       document.getElementById("btnPrintSpb").style.display = "inline-flex";
       document.getElementById("btnPrintPreviewSpb").style.display = "inline-flex";
+      document.getElementById("btnReprintThermal").style.display = "inline-flex";
       document.getElementById("checkHint").style.display = "none";
       document.querySelectorAll(".chk-verify").forEach(chk => {
         chk.closest("td").innerHTML = `<span style="color:#15803d; font-weight:bold;">OK</span>`;
@@ -2780,6 +2855,7 @@ function batalkanSpb() {
       document.getElementById("btnBatalkanSpb").style.display = "none";
       document.getElementById("btnPrintSpb").style.display = "none";
       document.getElementById("btnPrintPreviewSpb").style.display = "none";
+      document.getElementById("btnReprintThermal").style.display = "none";
       document.getElementById("checkHint").style.display = "none";
       document.querySelectorAll(".chk-verify").forEach(chk => {
         chk.closest("td").innerHTML = `<span style="color:#b91c1c; font-weight:bold;">DIBATALKAN</span>`;
@@ -2811,7 +2887,9 @@ function ambilDataSpbUntukCetak() {
 // ---------- PRINT FPB: coba cetak via Bluetooth dulu, fallback ke jendela print browser ----------
 async function printSpbDetail() {
   const { noSpb, line, pic, tglCetak, items } = ambilDataSpbUntukCetak();
-  const printerConnected = !!(btPrinterCharacteristic && btPrinterDevice && btPrinterDevice.gatt && btPrinterDevice.gatt.connected);
+  showLoading(true, "Menghubungkan printer thermal...");
+  const printerConnected = await ensurePrinterConnected(false);
+  showLoading(false);
 
   if (printerConnected) {
     try {
@@ -2832,6 +2910,44 @@ async function printSpbDetail() {
   } else {
     // Printer belum terhubung -> pakai jendela print browser biasa, langsung buka dialog print
     bukaJendelaCetakSpb(noSpb, line, pic, items, tglCetak, true);
+  }
+}
+
+// ---------- CETAK ULANG STRUK: selalu ke printer thermal, TIDAK fallback ke printer kertas ----------
+let sedangCetakUlang = false;
+async function cetakUlangStrukThermal() {
+  if (sedangCetakUlang) return;
+  if (!navigator.bluetooth) {
+    alert('Browser ini tidak mendukung Web Bluetooth. Gunakan Chrome/Edge terbaru.');
+    return;
+  }
+  sedangCetakUlang = true;
+  const btn = document.getElementById('btnReprintThermal');
+  if (btn) btn.disabled = true;
+  const { noSpb, line, pic, tglCetak, items } = ambilDataSpbUntukCetak();
+  try {
+    showLoading(true, "Menghubungkan printer thermal...");
+    const ok = await ensurePrinterConnected(true);
+    if (!ok) {
+      showLoading(false);
+      alert('Printer thermal tidak terhubung. Pastikan printer menyala & Bluetooth aktif, lalu coba lagi.');
+      return;
+    }
+    showLoading(true, "Mencetak ulang struk ke printer thermal...");
+    const bytes = await buildEscPosReceipt({
+      noSpb, line, pic, items, tglCetak,
+      fontSize: printerFontSizePref,
+      includeLogo: printerIncludeLogoPref,
+      reprint: true
+    });
+    await sendToBluetoothPrinter(bytes);
+    showDoneMessage(`Struk FPB ${noSpb} berhasil dicetak ulang ke printer thermal.`);
+  } catch (err) {
+    alert('Gagal cetak ulang ke printer thermal: ' + err.message);
+  } finally {
+    showLoading(false);
+    sedangCetakUlang = false;
+    if (btn) btn.disabled = false;
   }
 }
 
