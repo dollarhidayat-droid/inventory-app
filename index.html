@@ -716,14 +716,15 @@ h2::before{background:#7c5cf5;}
           <h3 style="margin-top:0;">Pengajuan Permintaan Barang (Per 2 Bulan)</h3>
           <p style="font-size:13px; color:#64748b; margin-top:0;">Pemakaian actual dihitung otomatis dari <strong>Log Transaksi</strong> (barang keluar berstatus DONE) pada periode yang dipilih. Pemakaian per bulan = total / 2, minimal stok = persen x pemakaian per bulan, dan <strong>Permintaan = kebutuhan 2 bulan ke depan + minimal stok - sisa stok sekarang</strong>, dihitung untuk <strong>semua barang yang berpotensi kurang</strong>, termasuk yang statusnya masih Aman. Barang Habis / Reorder Limit selalu punya angka permintaan (bila perlu memakai Min Stok Master Data). Selain Produksi, tabel hanya menampilkan barang Habis, Reorder Limit, atau berpotensi shortage.</p>
           <div class="row">
-            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari</label><input type="date" id="pengDari" onchange="renderPengajuan()"></div>
-            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai</label><input type="date" id="pengSampai" onchange="renderPengajuan()"></div>
+            <div style="flex:1; min-width:170px;"><label style="font-size:12px; color:#475569;">Periode Permintaan (2 Bulan ke Depan)</label><select id="pengPeriodeMulai" onchange="pengUbahPeriodeMulai()"></select></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari (otomatis)</label><input type="date" id="pengDari" readonly style="background:#f1f5f9; cursor:not-allowed;"></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai (otomatis)</label><input type="date" id="pengSampai" readonly style="background:#f1f5f9; cursor:not-allowed;"></div>
             <div style="flex:1; min-width:180px;"><label style="font-size:12px; color:#475569;">Line</label><select id="pengLine" onchange="renderPengajuan()"><option value="">-- Semua Line --</option></select></div>
             <div style="flex:0 0 150px;"><label style="font-size:12px; color:#475569;">Minimal Stok (%)</label><input type="number" id="pengPersen" value="30" min="0" max="100" onchange="renderPengajuan()"></div>
             <div style="flex:0 0 160px;"><label style="font-size:12px; color:#475569;">Pajak (PPN)</label><select id="pengPajak" onchange="pajakPilihUser(this.value); renderPengajuan()"></select></div>
           </div>
           <div class="row" style="align-items:center;">
-            <button class="btn-small" style="background:#64748b" onclick="pengSetDefaultPeriode(true); renderPengajuan()">2 Bulan Terakhir</button>
+            <button class="btn-small" style="background:#64748b" onclick="pengSetDefaultPeriode(true); renderPengajuan()">Periode Berikutnya</button>
             <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:#475569;"><input type="checkbox" id="pengSemua" style="width:auto; margin:0;" onchange="renderPengajuan()"> Tampilkan semua barang (termasuk yang aman)</label>
             <button class="btn-small" style="background:#7c5cf5" onclick="pengSimpan(false)">Simpan Record Kategori Ini</button>
             <button class="btn-small" style="background:#5b4be0" onclick="pengSimpan(true)">Simpan Semua Kategori</button>
@@ -749,10 +750,11 @@ h2::before{background:#7c5cf5;}
             <span style="font-size:13px; color:#64748b;">Laporan Baru &middot; <b>Simpan Record</b> atau <b>Cetak</b> akan otomatis masuk ke daftar record per periode.</span>
           </div>
           <h3 id="lapJudul" style="margin-top:0;">Form Laporan Pembelian Kebutuhan Rutin</h3>
-          <p style="font-size:13px; color:#64748b; margin-top:0;">Daftar barang dan <strong>estimasi</strong> diambil dari <strong>Pengajuan Permintaan</strong> (harga satuan diisi di sana). Isi <strong>Jml</strong> dan <strong>Harga</strong> pembelian <strong>actual</strong> langsung di tabel, atau download Excel lalu isi di Excel (Total, PPN, Total Belanja, dan Kurang/Lebih terhitung otomatis). Isian di tabel tersimpan di browser ini per periode.</p>
+          <p style="font-size:13px; color:#64748b; margin-top:0;">Pilih <strong>Periode Permintaan</strong>: daftar barang, jumlah permintaan, dan <strong>harga satuan estimasi</strong> otomatis diambil dari record <strong>Pengajuan Permintaan</strong> periode tersebut. Setelah laporan disimpan/dicetak, status permintaan berubah dari <strong>OPEN</strong> menjadi <strong>DONE</strong>. Isi <strong>Jml</strong> dan <strong>Harga</strong> pembelian <strong>actual</strong> langsung di tabel, atau download Excel lalu isi di Excel (Total, PPN, Total Belanja, dan Kurang/Lebih terhitung otomatis). Isian di tabel tersimpan di browser ini per periode.</p>
           <div class="row">
-            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari</label><input type="date" id="lapDari" onchange="lapUbahPeriode()"></div>
-            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai</label><input type="date" id="lapSampai" onchange="lapUbahPeriode()"></div>
+            <div style="flex:2; min-width:240px;"><label style="font-size:12px; color:#475569;">Pilih Periode Permintaan</label><select id="lapPeriodeSel" onchange="lapPilihPeriode(this.value)"></select></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari</label><input type="date" id="lapDari" readonly style="background:#f1f5f9; cursor:not-allowed;"></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai</label><input type="date" id="lapSampai" readonly style="background:#f1f5f9; cursor:not-allowed;"></div>
             <div style="flex:0 0 160px;"><label style="font-size:12px; color:#475569;">Pajak (PPN)</label><select id="lapPajak" onchange="pajakPilihUser(this.value); renderLapBeli()"></select></div>
           </div>
           <div class="row" style="align-items:center;">
@@ -3696,14 +3698,52 @@ function pengKategoriList() {
   return list;
 }
 
-function pengSetDefaultPeriode(force) {
-  const dari = document.getElementById('pengDari'), sampai = document.getElementById('pengSampai');
-  if(!dari || !sampai) return;
-  if(!force && dari.value && sampai.value) return;
+// ----- Periode Permintaan: pilih 2 bulan ke depan (mis. Januari - Februari),
+// pemakaian otomatis diambil dari 2 bulan penuh dengan jeda 1 bulan (mis. Oktober - November),
+// karena permintaan dibuat di bulan sebelum periode (Desember) yang datanya belum lengkap.
+function pengYm(y, m) { const d = new Date(y, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+function pengPeriodeDariMulai(ym) {
+  const [y, m] = String(ym).split('-').map(Number); // m = 1..12
+  return {
+    dari: pengLocalDate(new Date(y, m - 4, 1)),   // awal bulan ke-3 sebelum periode (Jan -> 1 Okt)
+    sampai: pengLocalDate(new Date(y, m - 2, 0)),  // akhir bulan ke-2 sebelum periode (Jan -> 30 Nov)
+    akhir: pengYm(y, m)                            // bulan ke-2 periode permintaan (YYYY-MM)
+  };
+}
+function pengLabelMulai(ym) {
+  const [y, m] = String(ym).split('-').map(Number);
+  const b = new Date(y, m, 1);
+  const m1 = BULAN_INDO[m - 1], m2 = BULAN_INDO[b.getMonth()];
+  return y === b.getFullYear() ? `${m1} - ${m2} ${y}` : `${m1} ${y} - ${m2} ${b.getFullYear()}`;
+}
+function pengIsiPilihanPeriode() {
+  const sel = document.getElementById('pengPeriodeMulai'); if(!sel) return;
   const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth() - 2, now.getDate() + 1);
-  sampai.value = pengLocalDate(now);
-  dari.value = pengLocalDate(start);
+  const opsi = [];
+  for(let i = -4; i <= 6; i++) opsi.push(pengYm(now.getFullYear(), now.getMonth() + i));
+  if(sel.value && opsi.indexOf(sel.value) === -1) opsi.push(sel.value);
+  const cur = sel.value;
+  sel.innerHTML = opsi.sort().map(v => `<option value="${v}">${pengLabelMulai(v)}</option>`).join('');
+  if(cur) sel.value = cur;
+}
+function pengTerapkanPeriode() {
+  const sel = document.getElementById('pengPeriodeMulai'); if(!sel || !sel.value) return;
+  const p = pengPeriodeDariMulai(sel.value);
+  document.getElementById('pengDari').value = p.dari;
+  document.getElementById('pengSampai').value = p.sampai;
+}
+function pengUbahPeriodeMulai() { pengTerapkanPeriode(); renderPengajuan(); }
+// Default: periode dimulai bulan depan (contoh: hari ini Desember -> permintaan Januari - Februari,
+// pemakaian Oktober - November, bulan Desember dilewati karena belum selesai).
+function pengSetDefaultPeriode(force) {
+  const sel = document.getElementById('pengPeriodeMulai');
+  if(!sel) return;
+  pengIsiPilihanPeriode();
+  if(force || !sel.value) {
+    const now = new Date();
+    sel.value = pengYm(now.getFullYear(), now.getMonth() + 1);
+  }
+  pengTerapkanPeriode();
 }
 
 // Semua nama line resmi (tanpa duplikat), dipakai untuk urutan kolom & pilihan filter.
@@ -3837,6 +3877,7 @@ function pengPrintHead(title) { return `<!DOCTYPE html><html><head><meta charset
 // Judul form & periode laporan (dipakai di cetak dan Excel)
 function pengJudul(d) { return `Form Permintaan Pembelian Kebutuhan Rutin ${d.label}`; }
 function pengPeriodeLabel(opt) {
+  if(opt && opt.periodeMulai) return pengLabelMulai(opt.periodeMulai);
   const bln = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
   const a = String(opt.dari || "").split("-"), b = String(opt.sampai || "").split("-");
   if(a.length < 3 || b.length < 3) return "-";
@@ -3848,6 +3889,7 @@ function pengPeriodeLabel(opt) {
 
 function pengOpsiDariForm() {
   return {
+    periodeMulai: (document.getElementById('pengPeriodeMulai') || {}).value || '',
     dari: document.getElementById('pengDari').value,
     sampai: document.getElementById('pengSampai').value,
     line: document.getElementById('pengLine').value,
@@ -3929,7 +3971,9 @@ function renderPengajuan() {
 
   const d = pengHitung(pengAktif, opt);
   document.getElementById('pengInfo').innerHTML =
-    `Periode pemakaian: <strong>${pengIdDateLong(opt.dari)} - ${pengIdDateLong(opt.sampai)}</strong> &middot; ` +
+    `Periode permintaan: <strong>${esc(pengPeriodeLabel(opt))}</strong> &middot; ` +
+    `Pemakaian (otomatis, jeda 1 bulan): <strong>${pengIdDateLong(opt.dari)} - ${pengIdDateLong(opt.sampai)}</strong>` +
+    (opt.sampai > pengLocalDate(new Date()) ? ` <span style="color:#c2410c;">(bulan berjalan belum selesai, data pemakaian sampai hari ini)</span>` : '') + ` &middot; ` +
     `Line: <strong>${opt.line ? esc(opt.line) : 'Semua Line'}</strong> &middot; ` +
     (d.lainnya.length ? `Lainnya = <strong>${esc(d.lainnya.join(', '))}</strong> &middot; ` : '') +
     `${d.rows.length} barang ditampilkan, ${d.itemDiajukan} perlu diajukan.`;
@@ -4077,17 +4121,65 @@ function lapSave() { try { localStorage.setItem('laporanPembelianLocal', JSON.st
 function lapLabel(prefix) { const k = pengKategoriList().find(x => x.prefix === prefix); return k ? k.label : prefix; }
 function lapJudul(prefix) { return `Form Laporan Pembelian Kebutuhan Rutin ${lapLabel(prefix)}`; }
 
+// Kunci periode sebuah record / opt (untuk mencocokkan Permintaan <-> Laporan)
+let lapPeriodeKey = '';
+function recPeriodeKey(opt) { return opt && opt.periodeMulai ? 'P:' + opt.periodeMulai : `D:${(opt && opt.dari) || ''}|${(opt && opt.sampai) || ''}`; }
+// Record permintaan untuk kategori + periode tertentu (paling baru diubah)
+function lapCariPerm(prefix, key) {
+  recLoad();
+  return RECS.perm.filter(r => r.prefix === prefix && recPeriodeKey(r.opt) === key)
+    .sort((a, b) => String(b.diubah || '').localeCompare(String(a.diubah || '')))[0] || null;
+}
+// Status pembelian permintaan: DONE bila sudah ada record Laporan Pembelian, selain itu OPEN
+function permStatusBeli(r) {
+  recLoad();
+  const key = recPeriodeKey(r.opt);
+  return RECS.lap.some(l => (l.d && l.d.permId === r.id) || (l.prefix === r.prefix && recPeriodeKey(l.opt) === key)) ? 'DONE' : 'OPEN';
+}
+function permBadgeBeli(st) {
+  return st === 'DONE'
+    ? '<span class="rec-badge" style="background:#dcfce7; color:#15803d;">DONE</span>'
+    : '<span class="rec-badge" style="background:#ffedd5; color:#c2410c;">OPEN</span>';
+}
+function lapIsiPilihanPeriode() {
+  const sel = document.getElementById('lapPeriodeSel'); if(!sel) return;
+  recLoad();
+  const map = {};
+  RECS.perm.forEach(r => {
+    const k = recPeriodeKey(r.opt);
+    if(!map[k]) map[k] = { key: k, label: r.periode || pengPeriodeLabel(r.opt), urut: r.opt.periodeMulai || r.opt.sampai || '', kat: [] };
+    map[k].kat.push(r);
+  });
+  const list = Object.values(map).sort((a, b) => String(b.urut).localeCompare(String(a.urut)));
+  if(list.length === 0) {
+    sel.innerHTML = '<option value="">-- Belum ada record Pengajuan Permintaan --</option>';
+    lapPeriodeKey = '';
+    return;
+  }
+  sel.innerHTML = list.map(x => {
+    const r = x.kat.find(k => k.prefix === lapAktif);
+    const st = r ? permStatusBeli(r) : (x.kat.every(k => permStatusBeli(k) === 'DONE') ? 'DONE' : 'OPEN');
+    return `<option value="${esc(x.key)}">${esc(x.label)} — ${st}${r ? '' : ' (tidak ada permintaan ' + esc(lapLabel(lapAktif)) + ')'}</option>`;
+  }).join('');
+  if(!lapPeriodeKey || !list.some(x => x.key === lapPeriodeKey)) {
+    // default: periode OPEN paling baru untuk kategori aktif, jika tidak ada pakai yang paling baru
+    const open = list.find(x => x.kat.some(k => k.prefix === lapAktif && permStatusBeli(k) === 'OPEN'));
+    lapPeriodeKey = (open || list[0]).key;
+  }
+  sel.value = lapPeriodeKey;
+}
+function lapPilihPeriode(v) { lapPeriodeKey = v; renderLapBeli(); }
 function lapOpt() {
-  pengSetDefaultPeriode(false);
-  const o = pengOpsiDariForm();
+  let o = null;
+  if(lapPeriodeKey) {
+    recLoad();
+    const r = lapCariPerm(lapAktif, lapPeriodeKey) || RECS.perm.find(x => recPeriodeKey(x.opt) === lapPeriodeKey);
+    if(r) o = JSON.parse(JSON.stringify(r.opt));
+  }
+  if(!o) { pengSetDefaultPeriode(false); o = pengOpsiDariForm(); }
   const sel = document.getElementById('lapPajak');
   o.pajak = sel ? (Number(sel.value) || 0) : 0;
   return o;
-}
-function lapUbahPeriode() {
-  document.getElementById('pengDari').value = document.getElementById('lapDari').value;
-  document.getElementById('pengSampai').value = document.getElementById('lapSampai').value;
-  renderLapBeli();
 }
 function lapActual(opt, kode) { return ((lapExtra[pengPeriodeLabel(opt)] || {})[kode]) || {}; }
 function lapSet(kode, field, val) {
@@ -4100,7 +4192,23 @@ function lapSet(kode, field, val) {
 }
 
 function lapHitung(prefix, opt) {
-  const d = pengHitung(prefix, opt);
+  // Utamakan data dari record Pengajuan Permintaan periode ini (harga satuan yang diisi di permintaan ikut terbawa)
+  const perm = lapCariPerm(prefix, recPeriodeKey(opt));
+  let d;
+  if(perm && perm.d) {
+    d = JSON.parse(JSON.stringify(perm.d));
+    d.opt = opt;
+    d.permId = perm.id;
+    d.permNomor = perm.nomor;
+    d.rows.forEach(r => {
+      // jika harga di record kosong, pakai harga terbaru yang diisi di form permintaan
+      if(!Number(r.harga)) r.harga = Number((pengExtra[r.kode] || {}).harga) || 0;
+      r.totalHarga = (Number(r.harga) || 0) * (Number(r.permintaan) || 0);
+    });
+    d.grandTotal = d.rows.reduce((a, r) => a + r.totalHarga, 0);
+  } else {
+    d = pengHitung(prefix, opt);
+  }
   let tak = 0, bel = 0;
   d.rows.forEach(r => {
     const a = lapActual(opt, r.kode);
@@ -4155,12 +4263,17 @@ function lapSummaryHtml(d) {
 function renderLapBeli() {
   const wrap = document.getElementById('lapTableWrap'); if(!wrap) return;
   pajakIsiSelect('lapPajak');
+  lapIsiPilihanPeriode();
   const opt = lapOpt();
   document.getElementById('lapDari').value = opt.dari;
   document.getElementById('lapSampai').value = opt.sampai;
   document.getElementById('lapJudul').textContent = lapJudul(lapAktif);
   const d = lapHitung(lapAktif, opt);
-  document.getElementById('lapInfo').innerHTML = `Periode laporan: <strong>${esc(pengPeriodeLabel(opt))}</strong> &middot; Pajak: <strong>${opt.pajak ? 'PPN ' + opt.pajak + '%' : 'Tanpa Pajak'}</strong> &middot; ${d.rows.length} barang. Persen minimal stok &amp; filter line mengikuti menu Pengajuan Permintaan.`;
+  const permRec = d.permId ? RECS.perm.find(x => x.id === d.permId) : null;
+  document.getElementById('lapInfo').innerHTML = (permRec
+      ? `Sumber: <strong>${esc(permRec.nomor)}</strong> ${permBadgeBeli(permStatusBeli(permRec))} &middot; `
+      : `<span style="color:#c2410c;">Belum ada record permintaan ${esc(lapLabel(lapAktif))} untuk periode ini (data dihitung ulang, harga dari form permintaan).</span> &middot; `) +
+    `Periode laporan: <strong>${esc(pengPeriodeLabel(opt))}</strong> &middot; Pajak: <strong>${opt.pajak ? 'PPN ' + opt.pajak + '%' : 'Tanpa Pajak'}</strong> &middot; ${d.rows.length} barang. Persen minimal stok &amp; filter line mengikuti menu Pengajuan Permintaan.`;
   wrap.innerHTML = lapTableHtml(d, 'screen');
   document.getElementById('lapSumWrap').innerHTML = lapSummaryHtml(d);
   if(lapView === 'list') renderLapRecords();
@@ -4273,9 +4386,10 @@ function recSinkron() {
     .then(() => { recSyncBusy = false; recStatusSet('&#10003; Tersinkron dengan Google Sheet'); })
     .catch(err => { recSyncBusy = false; recStatusSet('&#9888; Belum tersinkron ke cloud: ' + esc(err.message)); });
 }
+function recYm(opt) { return String((opt && (opt.periodeMulai || opt.sampai)) || '').slice(0, 7).replace('-', ''); }
 function recNomor(tipe, prefix, opt) {
-  const ym = String(opt.sampai || '').slice(0, 7).replace('-', '');
-  const n = RECS[tipe].filter(x => x.prefix === prefix && String(x.opt.sampai || '').slice(0, 7).replace('-', '') === ym).length + 1;
+  const ym = recYm(opt);
+  const n = RECS[tipe].filter(x => x.prefix === prefix && recYm(x.opt) === ym).length + 1;
   return `${tipe === 'perm' ? 'RQ' : 'LP'}-${prefix}-${ym}-${String(n).padStart(3, '0')}`;
 }
 // Simpan satu kategori sebagai record. Kategori + periode (+ line) yang sama diperbarui, bukan dobel.
@@ -4325,7 +4439,7 @@ function recLihat(tipe, id) {
   m.onclick = e => { if(e.target === m) recTutup(); };
   m.innerHTML = `<div class="rec-box">
     <div class="rec-head"><div><h3>${esc(r.nomor)}</h3>
-      <div class="rec-sub">${esc(isP ? 'Permintaan Pembelian' : 'Laporan Pembelian')} &middot; <b>${esc(r.label)}</b> &middot; Periode <b>${esc(r.periode)}</b> &middot; ${recBadge(r.status)}</div>
+      <div class="rec-sub">${esc(isP ? 'Permintaan Pembelian' : 'Laporan Pembelian')} &middot; <b>${esc(r.label)}</b> &middot; Periode <b>${esc(r.periode)}</b> &middot; ${recBadge(r.status)}${isP ? ' &middot; Pembelian ' + permBadgeBeli(permStatusBeli(r)) : (r.d && r.d.permNomor ? ' &middot; Dari ' + esc(r.d.permNomor) : '')}</div>
       <div class="rec-sub">Pemakaian ${pengIdDateLong(r.opt.dari)} - ${pengIdDateLong(r.opt.sampai)} &middot; ${r.opt.line ? 'Line ' + esc(r.opt.line) + ' &middot; ' : ''}Pajak ${r.opt.pajak ? 'PPN ' + r.opt.pajak + '%' : 'tanpa pajak'} &middot; Dibuat ${recTgl(r.dibuat)}${r.oleh ? ' oleh ' + esc(r.oleh) : ''}${r.dicetak ? ' &middot; Dicetak ' + recTgl(r.dicetak) : ''}</div></div>
       <div class="rec-act"><button class="btn-small" style="background:#0284c7" onclick="recCetakUlang('${tipe}','${r.id}')">Cetak Ulang</button>
       ${currentRole === 'admin' ? `<button class="btn-small" style="background:#e11d48" onclick="recHapus('${tipe}','${r.id}')">Hapus</button>` : ''}
@@ -4369,7 +4483,7 @@ function renderPengRecords() {
     .concat(kats.map(k => `<button class="peng-tab ${pengRecFilter === k.prefix ? 'on' : ''}" onclick="pengRecFilterSet('${k.prefix}')">${esc(k.label)} <small>(${sem.filter(r => r.prefix === k.prefix).length})</small></button>`)).join('');
   const rows = list.map((r, i) => `<tr>
     <td>${i + 1}</td><td style="white-space:nowrap"><b>${esc(r.nomor)}</b></td><td>${esc(r.label)}</td><td>${esc(r.periode)}</td>
-    <td class="c">${r.d.itemDiajukan}</td><td class="c">Rp ${recTotalHtml(r)}</td><td class="c">${recBadge(r.status)}</td>
+    <td class="c">${r.d.itemDiajukan}</td><td class="c">Rp ${recTotalHtml(r)}</td><td class="c">${recBadge(r.status)}</td><td class="c">${permBadgeBeli(permStatusBeli(r))}</td>
     <td>${recTgl(r.diubah)}<br><small>${esc(r.oleh || '')}</small></td>
     <td class="c" style="white-space:nowrap"><button class="btn-small" style="background:#5b4be0" onclick="recLihat('perm','${r.id}')">Lihat</button>
       <button class="btn-small" style="background:#0284c7" onclick="recCetakUlang('perm','${r.id}')">Cetak</button>
@@ -4378,8 +4492,8 @@ function renderPengRecords() {
     <div style="font-size:13px; color:#64748b; margin-top:4px;">Riwayat permintaan per kategori dan periode. Record terbentuk otomatis saat disimpan atau dicetak.</div><div class="rec-sync">${recStatusTxt || 'Menyinkronkan dengan Google Sheet...'}</div></div>
     <button class="btn-small rec-new" onclick="pengBuatBaru()">+ Buat Permintaan Baru</button></div>
     <div class="peng-tabs" style="margin-top:14px;">${tabs}</div>
-    <div style="overflow-x:auto; margin-top:10px;"><table class="rec-table"><thead><tr><th>No</th><th>No. Dokumen</th><th>Kategori</th><th>Periode</th><th>Item Diajukan</th><th>Total Estimasi</th><th>Status</th><th>Terakhir Diubah</th><th>Aksi</th></tr></thead>
-    <tbody>${rows || '<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:30px;">Belum ada record. Klik <b>+ Buat Permintaan Baru</b> untuk membuat permintaan pertama.</td></tr>'}</tbody></table></div>`;
+    <div style="overflow-x:auto; margin-top:10px;"><table class="rec-table"><thead><tr><th>No</th><th>No. Dokumen</th><th>Kategori</th><th>Periode</th><th>Item Diajukan</th><th>Total Estimasi</th><th>Status</th><th>Status Pembelian</th><th>Terakhir Diubah</th><th>Aksi</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="10" style="text-align:center; color:#94a3b8; padding:30px;">Belum ada record. Klik <b>+ Buat Permintaan Baru</b> untuk membuat permintaan pertama.</td></tr>'}</tbody></table></div>`;
 }
 function pengBuatBaru() { if(pengRecFilter !== 'ALL') pengAktif = pengRecFilter; pengTampil('form'); }
 
