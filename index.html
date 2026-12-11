@@ -716,15 +716,16 @@ h2::before{background:#7c5cf5;}
           <h3 style="margin-top:0;">Pengajuan Permintaan Barang (Per 2 Bulan)</h3>
           <p style="font-size:13px; color:#64748b; margin-top:0;">Pemakaian actual dihitung otomatis dari <strong>Log Transaksi</strong> (barang keluar berstatus DONE) pada periode yang dipilih. Pemakaian per bulan = total / 2, minimal stok = persen x pemakaian per bulan, dan <strong>Permintaan = kebutuhan 2 bulan ke depan + minimal stok - sisa stok sekarang</strong>, dihitung untuk <strong>semua barang yang berpotensi kurang</strong>, termasuk yang statusnya masih Aman. Barang Habis / Reorder Limit selalu punya angka permintaan (bila perlu memakai Min Stok Master Data). Selain Produksi, tabel hanya menampilkan barang Habis, Reorder Limit, atau berpotensi shortage.</p>
           <div class="row">
-            <div style="flex:1; min-width:170px;"><label style="font-size:12px; color:#475569;">Periode Permintaan (2 Bulan ke Depan)</label><select id="pengPeriodeMulai" onchange="pengUbahPeriodeMulai()"></select></div>
-            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari (otomatis)</label><input type="date" id="pengDari" readonly style="background:#f1f5f9; cursor:not-allowed;"></div>
-            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Sampai (otomatis)</label><input type="date" id="pengSampai" readonly style="background:#f1f5f9; cursor:not-allowed;"></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Periode Permintaan: Bulan Awal</label><input type="month" id="pengPeriodeMulai" onchange="pengUbahPeriodeManual()"></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Bulan Akhir</label><input type="month" id="pengPeriodeAkhir" onchange="pengUbahPeriodeManual()"></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Dari</label><input type="date" id="pengDari" onchange="renderPengajuan()"></div>
+            <div style="flex:1; min-width:150px;"><label style="font-size:12px; color:#475569;">Pemakaian Sampai</label><input type="date" id="pengSampai" onchange="renderPengajuan()"></div>
             <div style="flex:1; min-width:180px;"><label style="font-size:12px; color:#475569;">Line</label><select id="pengLine" onchange="renderPengajuan()"><option value="">-- Semua Line --</option></select></div>
             <div style="flex:0 0 150px;"><label style="font-size:12px; color:#475569;">Minimal Stok (%)</label><input type="number" id="pengPersen" value="30" min="0" max="100" onchange="renderPengajuan()"></div>
             <div style="flex:0 0 160px;"><label style="font-size:12px; color:#475569;">Pajak (PPN)</label><select id="pengPajak" onchange="pajakPilihUser(this.value); renderPengajuan()"></select></div>
           </div>
           <div class="row" style="align-items:center;">
-            <button class="btn-small" style="background:#64748b" onclick="pengSetDefaultPeriode(true); renderPengajuan()">Periode Berikutnya</button>
+            <button class="btn-small" style="background:#64748b" onclick="pengIsiPemakaianOtomatis()" title="Isi tanggal pemakaian = 2 bulan penuh dengan jeda 1 bulan sebelum Bulan Awal">Isi Pemakaian Otomatis</button>
             <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:#475569;"><input type="checkbox" id="pengSemua" style="width:auto; margin:0;" onchange="renderPengajuan()"> Tampilkan semua barang (termasuk yang aman)</label>
             <button class="btn-small" style="background:#7c5cf5" onclick="pengSimpan(false)">Simpan Record Kategori Ini</button>
             <button class="btn-small" style="background:#5b4be0" onclick="pengSimpan(true)">Simpan Semua Kategori</button>
@@ -3698,52 +3699,52 @@ function pengKategoriList() {
   return list;
 }
 
-// ----- Periode Permintaan: pilih 2 bulan ke depan (mis. Januari - Februari),
-// pemakaian otomatis diambil dari 2 bulan penuh dengan jeda 1 bulan (mis. Oktober - November),
-// karena permintaan dibuat di bulan sebelum periode (Desember) yang datanya belum lengkap.
+// ----- Periode Permintaan diatur MANUAL: Bulan Awal & Bulan Akhir (mis. Januari - Februari 2027).
+// Tanggal pemakaian juga manual. Tombol "Isi Pemakaian Otomatis" hanya membantu mengisi
+// 2 bulan penuh dengan jeda 1 bulan sebelum Bulan Awal (Januari -> 1 Okt - 30 Nov).
 function pengYm(y, m) { const d = new Date(y, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
-function pengPeriodeDariMulai(ym) {
-  const [y, m] = String(ym).split('-').map(Number); // m = 1..12
-  return {
-    dari: pengLocalDate(new Date(y, m - 4, 1)),   // awal bulan ke-3 sebelum periode (Jan -> 1 Okt)
-    sampai: pengLocalDate(new Date(y, m - 2, 0)),  // akhir bulan ke-2 sebelum periode (Jan -> 30 Nov)
-    akhir: pengYm(y, m)                            // bulan ke-2 periode permintaan (YYYY-MM)
-  };
+function pengYmGeser(ym, n) { const [y, m] = String(ym).split('-').map(Number); return pengYm(y, m - 1 + n); }
+function pengLabelMulai(mulai, akhir) {
+  if(!mulai) return '-';
+  akhir = akhir || pengYmGeser(mulai, 1);
+  const [y1, m1] = String(mulai).split('-').map(Number), [y2, m2] = String(akhir).split('-').map(Number);
+  if(mulai === akhir) return `${BULAN_INDO[m1 - 1]} ${y1}`;
+  return y1 === y2 ? `${BULAN_INDO[m1 - 1]} - ${BULAN_INDO[m2 - 1]} ${y1}` : `${BULAN_INDO[m1 - 1]} ${y1} - ${BULAN_INDO[m2 - 1]} ${y2}`;
 }
-function pengLabelMulai(ym) {
-  const [y, m] = String(ym).split('-').map(Number);
-  const b = new Date(y, m, 1);
-  const m1 = BULAN_INDO[m - 1], m2 = BULAN_INDO[b.getMonth()];
-  return y === b.getFullYear() ? `${m1} - ${m2} ${y}` : `${m1} ${y} - ${m2} ${b.getFullYear()}`;
+function pengIsiPemakaianOtomatis() {
+  const mulai = document.getElementById('pengPeriodeMulai').value;
+  if(!mulai) return alert('Isi dulu Bulan Awal periode permintaan.');
+  const [y, m] = mulai.split('-').map(Number);
+  document.getElementById('pengDari').value = pengLocalDate(new Date(y, m - 4, 1));
+  document.getElementById('pengSampai').value = pengLocalDate(new Date(y, m - 2, 0));
+  renderPengajuan();
 }
-function pengIsiPilihanPeriode() {
-  const sel = document.getElementById('pengPeriodeMulai'); if(!sel) return;
-  const now = new Date();
-  const opsi = [];
-  for(let i = -4; i <= 6; i++) opsi.push(pengYm(now.getFullYear(), now.getMonth() + i));
-  if(sel.value && opsi.indexOf(sel.value) === -1) opsi.push(sel.value);
-  const cur = sel.value;
-  sel.innerHTML = opsi.sort().map(v => `<option value="${v}">${pengLabelMulai(v)}</option>`).join('');
-  if(cur) sel.value = cur;
+function pengUbahPeriodeManual() {
+  const a = document.getElementById('pengPeriodeMulai'), b = document.getElementById('pengPeriodeAkhir');
+  if(a.value && (!b.value || b.value < a.value)) b.value = pengYmGeser(a.value, 1);
+  renderPengajuan();
 }
-function pengTerapkanPeriode() {
-  const sel = document.getElementById('pengPeriodeMulai'); if(!sel || !sel.value) return;
-  const p = pengPeriodeDariMulai(sel.value);
-  document.getElementById('pengDari').value = p.dari;
-  document.getElementById('pengSampai').value = p.sampai;
+// Validasi sebelum simpan / cetak
+function pengCekPeriode(opt) {
+  if(!opt.periodeMulai || !opt.periodeAkhir) { alert('Isi Periode Permintaan (Bulan Awal dan Bulan Akhir) terlebih dahulu.'); return false; }
+  if(opt.periodeAkhir < opt.periodeMulai) { alert('Bulan Akhir tidak boleh sebelum Bulan Awal.'); return false; }
+  if(!opt.dari || !opt.sampai) { alert('Isi tanggal Pemakaian Dari dan Sampai terlebih dahulu.'); return false; }
+  if(opt.sampai < opt.dari) { alert('Tanggal Pemakaian Sampai tidak boleh sebelum Pemakaian Dari.'); return false; }
+  return true;
 }
-function pengUbahPeriodeMulai() { pengTerapkanPeriode(); renderPengajuan(); }
-// Default: periode dimulai bulan depan (contoh: hari ini Desember -> permintaan Januari - Februari,
-// pemakaian Oktober - November, bulan Desember dilewati karena belum selesai).
+// Isi awal hanya jika masih kosong (semua tetap bisa diubah manual)
 function pengSetDefaultPeriode(force) {
-  const sel = document.getElementById('pengPeriodeMulai');
-  if(!sel) return;
-  pengIsiPilihanPeriode();
-  if(force || !sel.value) {
-    const now = new Date();
-    sel.value = pengYm(now.getFullYear(), now.getMonth() + 1);
+  const a = document.getElementById('pengPeriodeMulai'), b = document.getElementById('pengPeriodeAkhir');
+  const dari = document.getElementById('pengDari'), sampai = document.getElementById('pengSampai');
+  if(!a || !b) return;
+  const now = new Date();
+  if(force || !a.value) a.value = pengYm(now.getFullYear(), now.getMonth() + 1);
+  if(force || !b.value || b.value < a.value) b.value = pengYmGeser(a.value, 1);
+  if(force || !dari.value || !sampai.value) {
+    const [y, m] = a.value.split('-').map(Number);
+    dari.value = pengLocalDate(new Date(y, m - 4, 1));
+    sampai.value = pengLocalDate(new Date(y, m - 2, 0));
   }
-  pengTerapkanPeriode();
 }
 
 // Semua nama line resmi (tanpa duplikat), dipakai untuk urutan kolom & pilihan filter.
@@ -3877,7 +3878,7 @@ function pengPrintHead(title) { return `<!DOCTYPE html><html><head><meta charset
 // Judul form & periode laporan (dipakai di cetak dan Excel)
 function pengJudul(d) { return `Form Permintaan Pembelian Kebutuhan Rutin ${d.label}`; }
 function pengPeriodeLabel(opt) {
-  if(opt && opt.periodeMulai) return pengLabelMulai(opt.periodeMulai);
+  if(opt && opt.periodeMulai) return pengLabelMulai(opt.periodeMulai, opt.periodeAkhir);
   const bln = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
   const a = String(opt.dari || "").split("-"), b = String(opt.sampai || "").split("-");
   if(a.length < 3 || b.length < 3) return "-";
@@ -3890,6 +3891,7 @@ function pengPeriodeLabel(opt) {
 function pengOpsiDariForm() {
   return {
     periodeMulai: (document.getElementById('pengPeriodeMulai') || {}).value || '',
+    periodeAkhir: (document.getElementById('pengPeriodeAkhir') || {}).value || '',
     dari: document.getElementById('pengDari').value,
     sampai: document.getElementById('pengSampai').value,
     line: document.getElementById('pengLine').value,
@@ -3972,7 +3974,7 @@ function renderPengajuan() {
   const d = pengHitung(pengAktif, opt);
   document.getElementById('pengInfo').innerHTML =
     `Periode permintaan: <strong>${esc(pengPeriodeLabel(opt))}</strong> &middot; ` +
-    `Pemakaian (otomatis, jeda 1 bulan): <strong>${pengIdDateLong(opt.dari)} - ${pengIdDateLong(opt.sampai)}</strong>` +
+    `Pemakaian: <strong>${pengIdDateLong(opt.dari)} - ${pengIdDateLong(opt.sampai)}</strong>` +
     (opt.sampai > pengLocalDate(new Date()) ? ` <span style="color:#c2410c;">(bulan berjalan belum selesai, data pemakaian sampai hari ini)</span>` : '') + ` &middot; ` +
     `Line: <strong>${opt.line ? esc(opt.line) : 'Semua Line'}</strong> &middot; ` +
     (d.lainnya.length ? `Lainnya = <strong>${esc(d.lainnya.join(', '))}</strong> &middot; ` : '') +
@@ -3992,6 +3994,7 @@ function pengSetExtra(kode, field, val) {
 
 function pengCetak(semua) {
   const opt = pengOpsiDariForm();
+  if(!pengCekPeriode(opt)) return;
   const prefixes = semua ? pengKategoriList().map(k => k.prefix) : [pengAktif];
   const sections = [];
   prefixes.forEach(p => {
@@ -4123,7 +4126,7 @@ function lapJudul(prefix) { return `Form Laporan Pembelian Kebutuhan Rutin ${lap
 
 // Kunci periode sebuah record / opt (untuk mencocokkan Permintaan <-> Laporan)
 let lapPeriodeKey = '';
-function recPeriodeKey(opt) { return opt && opt.periodeMulai ? 'P:' + opt.periodeMulai : `D:${(opt && opt.dari) || ''}|${(opt && opt.sampai) || ''}`; }
+function recPeriodeKey(opt) { return opt && opt.periodeMulai ? `P:${opt.periodeMulai}|${opt.periodeAkhir || pengYmGeser(opt.periodeMulai, 1)}` : `D:${(opt && opt.dari) || ''}|${(opt && opt.sampai) || ''}`; }
 // Record permintaan untuk kategori + periode tertentu (paling baru diubah)
 function lapCariPerm(prefix, key) {
   recLoad();
@@ -4396,7 +4399,7 @@ function recNomor(tipe, prefix, opt) {
 function recSimpan(tipe, d, opt, status) {
   recLoad();
   const list = RECS[tipe], now = new Date().toISOString();
-  let r = list.find(x => x.prefix === d.prefix && x.opt.dari === opt.dari && x.opt.sampai === opt.sampai && (x.opt.line || '') === (opt.line || ''));
+  let r = list.find(x => x.prefix === d.prefix && recPeriodeKey(x.opt) === recPeriodeKey(opt) && (x.opt.line || '') === (opt.line || ''));
   if(!r) {
     r = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipe, prefix: d.prefix, dibuat: now, oleh: currentActiveName || '' };
     r.nomor = recNomor(tipe, d.prefix, opt);
@@ -4464,6 +4467,7 @@ function pengTampil(v) {
 }
 function pengSimpan(semua) {
   const opt = pengOpsiDariForm();
+  if(!pengCekPeriode(opt)) return;
   const prefixes = semua ? pengKategoriList().map(k => k.prefix) : [pengAktif];
   let n = 0;
   prefixes.forEach(p => { const d = pengHitung(p, opt); if(d.rows.length === 0) return; recSimpan('perm', d, opt, 'Tersimpan'); n++; });
